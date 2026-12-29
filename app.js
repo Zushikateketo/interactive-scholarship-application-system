@@ -11,9 +11,9 @@ const SHORT={need:'financial need',fouryear:'going to a 4-year college',cc:'star
 const GK={};for(const g in GROUPS)for(const k in GROUPS[g][2]){GK[k]=g;SHORT[k]=GROUPS[g][2][k]}
 const MN='January February March April May June July August September October November December'.split(' ');
 // turn the lines in more.js into the same shape as data.js
-const EXTRA=MORE.map(l=>{const[id,w,n,by,amt,e,r,url,need,t,own,added]=l.split('|'),s={id,n,by,amt,more:'',e:+e,url,t:t||'',own,added,line:1,ok:+w.endsWith('!'),codes:need.replace(/\d/g,'')};
+const EXTRA=MORE.map(l=>{const[id,w,n,by,amt,e,r,url,need,t,own,added]=l.split('|'),s={id,n,by,amt,more:'',e:+e,url,t:t||(id.startsWith('u-')?'Merit money for new freshmen, if you go here. Colleges usually look at you for it when you apply for admission, and earlier is better. Look up their scholarship page and priority date, then ask your department about its own awards.':''),own,added,line:1,ok:+w.endsWith('!'),codes:need.replace(/\d/g,'')};
  const d=w.match(/^(\d{4}-\d\d-\d\d)!?$/),mo=w.match(/^(\d\d)\+?$/);if(d)s.d=d[1];else if(mo){s.mo='2027-'+mo[1];s.when='Usually '+MN[mo[1]-1].slice(0,3)}else s.when=w;
- for(const x of r.split(' ').filter(Boolean)){if(/^g[\d.]+$/.test(x))s.gpa=+x.slice(1);else if(/^G[\d.]+$/.test(x))s.gpaMax=+x.slice(1);else if(x.startsWith('s:'))s.states=x.slice(2).split(',');else if(x.startsWith('f:'))s.fields=x.slice(2).split('/');else if(x.includes('/'))s.any=x.split('/');else(s.req||=[]).push(x)}
+ for(const x of r.split(' ').filter(Boolean)){if(/^g[\d.]+$/.test(x))s.gpa=+x.slice(1);else if(/^G[\d.]+$/.test(x))s.gpaMax=+x.slice(1);else if(x.startsWith('s:'))s.states=x.slice(2).split(',');else if(x.startsWith('c:'))s.cst=x.slice(2);else if(x.startsWith('f:'))s.fields=x.slice(2).split('/');else if(x.includes('/'))s.any=x.split('/');else(s.req||=[]).push(x)}
  s.m=(need.match(/[A-Z]\d?/g)||[]).map(c=>c[1]?c[1]+' recommendation letters':NEEDS[c[0]]);return s});
 const RX={T:/transcript/i,E:/essay|statement|\bwords\b/i,R:/recommendation|rec letter|supporter form|teacher for/i,F:/FAFSA|tax|income|CSS/i,S:/\bSAT\b|\bACT\b/,V:/video|film/i,I:/interview/i,W:/resume|list of community|activities, service/i};
 const codes=s=>s.codes??=Object.keys(RX).filter(c=>s.m.some(x=>RX[c].test(x))).join('');
@@ -37,6 +37,7 @@ function rules(s){const p=P(),o=[],add=(t,v,ask,no)=>o.push({t,v,ask,no});
  for(const k of s.req||[])add(SHORT[k],val(k)||'?',askFor(k),'needs: '+SHORT[k]);
  if(s.any){const u=s.any.find(k=>!val(k));add('One of: '+s.any.map(k=>SHORT[k]).join(', '),s.any.some(k=>val(k)==='y')?'y':u?'?':'n',u&&askFor(u),'made for a different group')}
  if(s.states)add('Lives in '+s.states.join(', '),!p.state?'?':s.states.includes(p.state)?'y':'n',{t:'Which state do you live in?',go:'state',key:'state'},'not open in '+p.state);
+ if(s.cst){const c=p.cstates||[];add('Going to college in '+s.cst,!c.length?'?':c.includes(s.cst)?'y':'n',{t:'Which states would you go to college in?',go:'cstates',key:'cstates'},'college is in '+s.cst)}
  if(s.fields){const f=p.fields||[];add('Studying '+s.fields.map(x=>FIELDS[x].toLowerCase()).join(', '),!f.length?'?':f.some(x=>s.fields.includes(x))?'y':'n',{t:'Which STEM fields are you into?',go:'fields',key:'fields'},'different field of study')}
  if(s.own)add(s.own,rec(s.id).own||'?',{t:s.own,own:s.id},'you said no to its question');
  return o.map(x=>({...x,t:x.t[0].toUpperCase()+x.t.slice(1)}))}
@@ -49,6 +50,7 @@ function fit(s){const why=[],p=P();let n=0;const hit=(x,t)=>{n+=x;why.push(t)};
  if(s.fields&&(p.fields||[]).some(x=>s.fields.includes(x)))hit(3,'Matches what you want to study');
  if(s.states?.includes(p.state))hit(3,'Only open in certain states, including yours');
  if(s.own&&rec(s.id).own==='y')hit(4,'You fit its special rule, and most people don\'t');
+ if(s.id.startsWith('u-'))n-=3;
  if(s.gpaMax)hit(3,'Straight-A students can\'t apply');
  const lo=+(p.gpa||'0').split('-')[0];if(s.gpa&&p.gpa&&lo>=s.gpa)hit(1,'Your GPA clears the '+s.gpa.toFixed(1)+' minimum');else if(!s.gpa&&p.gpa&&lo<3.3)hit(1,'No GPA minimum listed');
  const $m=Math.max(0,...(s.amt.match(/\$[\d,]+/g)||[]).map(x=>+x.replace(/\D/g,'')));if($m>=1e4||/full/i.test(s.amt))hit(2,'Big award');else if($m>=2500)n++;
@@ -74,11 +76,11 @@ function head(){const L=sorted(),t=L.filter(s=>bucket(s)==='todo'),n=t.find(s=>s
 const yn=a=>a.k?`<button data-a="${a.k}" data-v="y">Yes</button><button data-a="${a.k}" data-v="n">No</button>`:a.own?`<button data-own="${h(a.own)}" data-v="y">Yes</button><button data-own="${h(a.own)}" data-v="n">No</button>`:a.open?`<button data-open="${h(a.open)}">Look at it</button>`:`<button data-go="${a.go||'g-'+a.g}">Answer</button>`;
 // the one question that would sort the most scholarships
 function nextQ(){const c={},f={};for(const s of all())if(bucket(s)==='ask'){const a=match(s).ask[0];if(a.key&&!S.skip.includes(a.key)&&!(a.key==='gpa'&&P().gpa)){c[a.key]=(c[a.key]||0)+1;f[a.key]=a}}const k=Object.keys(c).sort((x,y)=>c[y]-c[x])[0];if(!k)return'';const a=f[k],p=P();
- const body=a.g?`<div class="picks">${Object.entries(GROUPS[a.g][2]).map(([x,v])=>`<label class="chk"><input type="checkbox" data-pick="${x}">${h(v)}</label>`).join('')}</div>`:k==='fields'?`<div class="picks">${Object.entries(FIELDS).map(([x,v])=>`<label class="chk"><input type="checkbox" data-pick="${x}">${h(v)}</label>`).join('')}</div>`:k==='state'||k==='gpa'?`<select id="nqv" aria-label="${k==='gpa'?'Your GPA':'Your state'}"><option value="">Pick one</option>${(k==='gpa'?Object.entries(BANDS):STATES.map(x=>[x,x])).map(([x,v])=>`<option value="${x}">${v}</option>`).join('')}</select>`:'';
+ const body=a.g?`<div class="picks">${Object.entries(GROUPS[a.g][2]).map(([x,v])=>`<label class="chk"><input type="checkbox" data-pick="${x}">${h(v)}</label>`).join('')}</div>`:k==='fields'?`<div class="picks">${Object.entries(FIELDS).map(([x,v])=>`<label class="chk"><input type="checkbox" data-pick="${x}">${h(v)}</label>`).join('')}</div>`:k==='cstates'?`<div class="picks st">${STATES.map(x=>`<label class="chk"><input type="checkbox" data-pick="${x}" ${x===p.state?'checked':''}>${x}</label>`).join('')}</div>`:k==='state'||k==='gpa'?`<select id="nqv" aria-label="${k==='gpa'?'Your GPA':'Your state'}"><option value="">Pick one</option>${(k==='gpa'?Object.entries(BANDS):STATES.map(x=>[x,x])).map(([x,v])=>`<option value="${x}">${v}</option>`).join('')}</select>`:'';
  return`<div class="nq"><h3>${h(a.g?GROUPS[a.g][1]:k==='gpa'?'What\'s your unweighted GPA, as close as you can get?':a.t)}</h3><p class="meta">Sorts ${c[k]} scholarship${c[k]>1?'s':''}. Optional, and it never goes to the writing coach or web search.</p>${body}<div class="row">${body?`<button class="pri" data-nq="${k}">Save</button>`:yn(a)}${a.g?`<button data-nq="${k}" data-none>None of these</button>`:''}<button class="link" data-skipq="${k}">Skip</button></div></div>`}
 function list(){const L=sorted(),T={todo:'To do',ask:'Answer to unlock',done:'Applied',out:'Not for me'},B=new Map(L.map(s=>[s,bucket(s)]));
  $('tabs').innerHTML=Object.entries(T).map(([k,v])=>`<button data-tab="${k}" aria-pressed="${S.tab===k}">${v} (${L.filter(s=>B.get(s)===k).length})</button>`).join('');
- const nq=$('nq');if(!nq.contains(document.activeElement)||!nq.querySelector(':checked'))nq.innerHTML=S.tab==='todo'||S.tab==='ask'?nextQ():'';
+ const nq=$('nq');if(!nq.contains(document.activeElement)||document.activeElement.type!=='checkbox')nq.innerHTML=S.tab==='todo'||S.tab==='ask'?nextQ():'';
  const q=S.q.toLowerCase(),ef=S.eff,R=L.filter(s=>B.get(s)===S.tab&&(!q||(s.n+' '+s.by+' '+s.t).toLowerCase().includes(q))&&(ef==='ne'?!codes(s).includes('E'):ef==='new'?isNew(s):!+ef||s.e<=+ef));
  if(S.sort==='fit'){const F=new Map(R.map(s=>[s,fit(s).n]));R.sort((a,b)=>F.get(b)-F.get(a))}
  $('list').innerHTML=R.slice(0,S.lim).map(s=>{const m=match(s),st=rec(s.id).status||'',a=S.tab==='ask'&&m.ask[0],c=codes(s),f=fit(s);
@@ -107,6 +109,7 @@ function wc(){const n=($('dr')?.value.trim().match(/\S+/g)||[]).length;if($('wc'
 function info(){const p=P(),yn=k=>`<label class="f">${h(Q[k])}<select id="i-${k}" data-p="${k}"><option value="">Haven't said</option><option value="y" ${p[k]==='y'?'selected':''}>Yes</option><option value="n" ${p[k]==='n'?'selected':''}>No</option></select></label>`,sel=(k,l,o)=>`<label class="f">${l}<select id="i-${k}" data-p="${k}"><option value="">Pick one</option>${o.map(([a,b])=>`<option value="${a}" ${p[k]===a?'selected':''}>${b}</option>`).join('')}</select></label>`;
  $('v-info').innerHTML=`<fieldset ${ready?'':'disabled'}><h2>School</h2><p>These decide what you qualify for. Your queue updates as you answer.</p><div class="form">${sel('gpa','Unweighted GPA',Object.entries(BANDS))}${sel('state','State you live in',STATES.map(s=>[s,s]))}${['need','fouryear','cc','robotics','job','union','parentjob'].map(yn).join('')}</div>
  <h3 style="margin-top:22px" id="i-fields" tabindex="-1">Fields you'd study</h3><div class="form" style="margin-top:4px;gap:0 28px">${Object.entries(FIELDS).map(([k,v])=>`<label class="chk"><input type="checkbox" id="f-${k}" data-f="${k}" ${(p.fields||[]).includes(k)?'checked':''}>${v}</label>`).join('')}</div>
+ <h3 style="margin-top:22px" id="i-cstates" tabindex="-1">States you'd go to college in</h3><div class="picks st">${STATES.map(k=>`<label class="chk"><input type="checkbox" id="cs-${k}" data-cs="${k}" ${(p.cstates||[]).includes(k)?'checked':''}>${k}</label>`).join('')}</div>
  <h2>Background</h2><p>All optional. These unlock scholarships made for specific groups. ${coll?'They save to your account':'They save only in this browser on this device, so skip them on a shared computer'}, and they\'re never sent to the writing coach or web search.</p><div class="form">${['firstgen','military','vet','immig','woman','black','hisp','aapi','native','lgbtq','disability','ld'].map(yn).join('')}</div>
  ${Object.entries(GROUPS).map(([g,[n,,o]])=>`<h3 style="margin-top:24px" id="i-g-${g}" tabindex="-1">${h(n)}</h3><div class="form" style="margin-top:4px;gap:0 28px">${Object.entries(o).map(([k,v])=>`<label class="chk"><input type="checkbox" data-g="${g}" data-k="${k}" ${p[k]==='y'?'checked':''}>${h(v)}</label>`).join('')}<label class="chk"><input type="checkbox" data-none="${g}" ${p['g_'+g]&&!Object.keys(o).some(k=>p[k]==='y')?'checked':''}>None of these</label></div>`).join('')}
  <h2>Copy-paste kit</h2><p>Write these once and copy them into every application. Leave out your Social Security number and any passwords.</p><div class="form">${Object.entries(BANK).map(([k,v])=>`<label class="f">${h(v)}<input id="i-${k}" data-p="${k}" value="${h(p[k])}"></label>`).join('')}</div><div class="form">${Object.entries(LONG).map(([k,v])=>`<label class="f">${h(v[0])}<textarea id="i-${k}" data-p="${k}" placeholder="${h(v[1])}">${h(p[k])}</textarea></label>`).join('')}</div></fieldset>`}
@@ -132,7 +135,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  else if(d.skipq){S.skip.push(d.skipq);list()}
  else if(d.nq){const g=d.nq.startsWith('g_')&&d.nq.slice(2),pk=[...document.querySelectorAll('#nq [data-pick]:checked')].map(x=>x.dataset.pick);let v;
   if(g){if(!pk.length&&!('none'in d))return say('Tick any that fit, or hit None of these.');v={[d.nq]:'y',...Object.fromEntries(Object.keys(GROUPS[g][2]).map(k=>[k,!('none'in d)&&pk.includes(k)?'y':'']))}}
-  else if(d.nq==='fields'){if(!pk.length)return say('Pick at least one.');v={fields:pk}}else{v={[d.nq]:$('nqv').value};if(!v[d.nq])return say('Pick one first.');if(d.nq==='gpa')S.skip.push('gpa')}
+  else if(d.nq==='fields'||d.nq==='cstates'){if(!pk.length)return say('Pick at least one.');v={[d.nq]:pk}}else{v={[d.nq]:$('nqv').value};if(!v[d.nq])return say('Pick one first.');if(d.nq==='gpa')S.skip.push('gpa')}
   if(put('profile',v)){$('nq').innerHTML='';draw();say('Got it. Your queue is updated.')}}
  else if('close'in d){const id=S.open;S.open=null;ai?.abort();aiText='';work();list();document.querySelector(`[data-open="${CSS.escape(id)}"]`)?.focus()}
  else if(d.a){if(put('profile',{[d.a]:d.v})){draw();if(S.open)work();say(d.v==='y'?'Got it. Your queue is updated.':'Got it. I moved the ones that don\'t fit.')}}
@@ -153,6 +156,7 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
  else if(d.g){if(put('profile',{[d.k]:t.checked?'y':'',['g_'+d.g]:'y'})){const n=document.querySelector(`[data-none="${d.g}"]`);if(t.checked)n.checked=false;head()}}
  else if(d.none){if(put('profile',{['g_'+d.none]:t.checked?'y':'',...Object.fromEntries(Object.keys(GROUPS[d.none][2]).map(k=>[k,'']))})){document.querySelectorAll(`[data-g="${d.none}"]`).forEach(x=>x.checked=false);head()}}
  else if(d.p){put('profile',{[d.p]:t.value});if(t.tagName==='SELECT')head()}
+ else if(d.cs){put('profile',{cstates:STATES.filter(k=>$('cs-'+k).checked)});head()}
  else if(d.f){put('profile',{fields:Object.keys(FIELDS).filter(k=>$('f-'+k).checked)});head()}
  else if(S.open){const k='s_'+S.open,n={pr:'prompt',dr:'draft',nt:'notes'}[t.id];
   if(n){put(k,{[n]:t.value});if(n==='draft')wc()}
