@@ -15,6 +15,12 @@ const sorts = {
   name: (a, b) => a.name.localeCompare(b.name),
 };
 
+const deal = name => {
+  const d = DEALS[name];
+  if (!d) return '';
+  const [price, condition, seller, seen, url, note] = d;
+  return `<p class="deal"><a href="${attr(url)}" target="_blank" rel="noopener">${money(price)} at ${seller}</a> ${condition}. ${seen === 'date not shown' ? 'Date not shown' : 'Seen ' + seen}. ${note}</p>`.replace('Seen runs to', 'Runs to');
+};
 const row = (i, d) => {
   const on = saved.includes(d.name), pct = d.price / i.price * 100;
   return `<li><div>
@@ -22,6 +28,7 @@ const row = (i, d) => {
     <div class="bar"><i style="width:${pct}%"></i></div>
     <p><b>${Math.floor(100 - pct)}% less.</b> ${d.note}</p>
     <p class="n">The catch: ${d.catch}${d.review ? ` <a href="${attr(d.review[1])}" target="_blank" rel="noopener">Read more at ${d.review[0]}</a>` : ''}</p>
+    ${deal(d.name)}
   </div><div class="act">
     <button data-save="${attr(d.name)}" aria-pressed="${on}" aria-label="Save ${attr(d.name)}">${on ? 'Saved' : 'Save'}</button>
     <a href="${attr(d.url)}" target="_blank" rel="noopener">Buy at ${d.store}</a>
@@ -42,6 +49,7 @@ function draw() {
   $('list').innerHTML = shown.map(i => `<section>
     <div class="top"><h2>${i.name}</h2><span class="p">${money(i.price)}</span></div>
     <div class="bar full"><i></i></div>
+    ${deal(i.name)}
     <ul>${i.dupes.map(d => row(i, d)).join('')}</ul></section>`).join('');
 }
 

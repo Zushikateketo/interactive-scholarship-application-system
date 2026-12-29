@@ -29,7 +29,7 @@ const ITEMS = [
   {name:'Switch 2 Pro Controller', cat:'Gaming gear', price:89.99, dupes:[
     {name:'8BitDo Ultimate 2 Bluetooth', price:69.99, store:'8BitDo', url:'https://shop.8bitdo.com/products/8bitdo-ultimate-2-bluetooth-controller', note:'Works on Switch, Switch 2 and PC, and comes with a charging dock.', catch:'Shorter battery life than the official one.', review:['Gfinity','https://www.gfinityesports.com/article/8bitdo-ultimate-2-vs-switch-2-pro-controller']}]},
   {name:'SteelSeries Arctis Nova Pro Wireless', cat:'Gaming gear', price:349.99, dupes:[
-    {name:'HyperX Cloud III S Wireless', price:179.99, store:'HyperX', url:'https://hyperx.com/products/hyperx-cloud-iii-s-wireless-gaming-headset', note:'Works with PC, PS5 and Switch. Recently on sale for $129.99.', catch:'No noise cancelling, and no Xbox support.'}]},
+    {name:'HyperX Cloud III S Wireless', price:179.99, store:'HyperX', url:'https://hyperx.com/products/hyperx-cloud-iii-s-wireless-gaming-headset', note:'Works with PC, PS5 and Switch.', catch:'No noise cancelling, and no Xbox support.'}]},
   {name:'Wooting 60HE v2', cat:'Gaming gear', price:179.99, dupes:[
     {name:'DrunkDeer A75 Pro', price:129.99, store:'DrunkDeer', url:'https://drunkdeer.com/products/drunkdeer-a75-pro-wired-actuation-distance-adjustable-magnetic-switch-keyboard', note:'Magnetic switches with rapid trigger, plus arrow and function keys.', catch:'Wired only.'},
     {name:'Keychron K2 HE', price:129.99, store:'Keychron', url:'https://www.keychron.com/products/keychron-k2-he-wireless-magnetic-switch-keyboard', note:'Magnetic switches and it works wirelessly.', catch:'Bigger than a 60% board.'}]},
@@ -40,8 +40,8 @@ const ITEMS = [
   {name:'AirPods Max 2', cat:'Tech', price:549, dupes:[
     {name:'Soundcore Space One', price:99.99, store:'Soundcore', url:'https://www.soundcore.com/products/space-one-a3035011', note:'Noise cancelling and 40 hours of battery with it on.', catch:'Plastic build, and no Apple device switching.', review:["Tom's Guide",'https://tomsguide.com/reviews/anker-soundcore-space-one']}]},
   {name:'AirPods Pro 3', cat:'Tech', price:249, dupes:[
-    {name:'EarFun Air Pro 4', price:89.99, store:'EarFun', url:'https://www.myearfun.com/headphones/earfun-air-pro-4-adaptive-anc-true-wireless-earbuds-black', note:'Adaptive noise cancelling. EarFun runs sales a lot.', catch:'No Apple device switching or heart rate tracking.'},
-    {name:'Soundcore Liberty 4 NC', price:99.99, store:'Soundcore', url:'https://www.soundcore.com/products/liberty-4-nc-a3947z11', note:'Strong noise cancelling for the price. Has dropped to about $57.', catch:'No Apple device switching or heart rate tracking.', review:['NBC Select','https://www.nbcnews.com/select/shopping/soundcore-liberty-4-nc-deal-of-the-day-2026-rcna262109']}]},
+    {name:'EarFun Air Pro 4', price:89.99, store:'EarFun', url:'https://www.myearfun.com/headphones/earfun-air-pro-4-adaptive-anc-true-wireless-earbuds-black', note:'Adaptive noise cancelling.', catch:'No Apple device switching or heart rate tracking.'},
+    {name:'Soundcore Liberty 4 NC', price:99.99, store:'Soundcore', url:'https://www.soundcore.com/products/liberty-4-nc-a3947z11', note:'Strong noise cancelling for the price.', catch:'No Apple device switching or heart rate tracking.', review:['NBC Select','https://www.nbcnews.com/select/shopping/soundcore-liberty-4-nc-deal-of-the-day-2026-rcna262109']}]},
   {name:'Sony WH-1000XM6', cat:'Tech', price:459.99, dupes:[
     {name:'1More SonoFlow Pro HQ51', price:87.99, store:'1More', url:'https://usa.1more.com/products/1more-sonoflow-pro-wireless-anc-over-ear-headphones-hq51', note:'Over-ear noise cancelling headphones for under $90.', catch:"Don't expect Sony-level noise cancelling or call quality."}]},
   {name:'Apple Watch Series 12', cat:'Tech', price:399, dupes:[
@@ -54,7 +54,7 @@ const ITEMS = [
     {name:'DJI Osmo Action 5 Pro', price:319, store:'DJI', url:'https://us.store.dji.com/products/osmo-action-5-pro', note:'The one reviewers most often pick over a GoPro.', catch:'GoPro mounts and lens mods may not fit.'}]},
   {name:'JBL Charge 6', cat:'Tech', price:199.95, dupes:[
     {name:'Tribit StormBox Flow', price:79.99, store:'Tribit', url:'https://tribit.com/products/tribit-stormbox-flow-portable-speaker', note:'25W with long battery life.', catch:'Not as loud as the JBL.'},
-    {name:'Soundcore Boom 2', price:139.99, store:'Soundcore', url:'https://www.soundcore.com/products/boom2-bluetooth-speaker-for-bass', note:'Built for bass. Has dropped to about $100.', catch:'Bulkier to carry.'}]},
+    {name:'Soundcore Boom 2', price:139.99, store:'Soundcore', url:'https://www.soundcore.com/products/boom2-bluetooth-speaker-for-bass', note:'Built for bass.', catch:'Bulkier to carry.'}]},
   {name:'JBL Boombox 4', cat:'Tech', price:549.95, dupes:[
     {name:'Tribit StormBox Blast 2', price:299.99, store:'Tribit', url:'https://tribit.com/products/tribit-stormbox-blast-2-portable-bluetooth-speaker', note:'Big party speaker that also does karaoke.', catch:'Large and heavy, like the JBL.'}]},
 
@@ -63,7 +63,7 @@ const ITEMS = [
     {name:'Pro Club 13oz heavyweight hoodie', price:39.99, store:'Walmart', url:'https://www.walmart.com/ip/Pro-Club-Men-s-Heavyweight-Pullover-Hoodie-13oz/767093684', note:'Thick blank hoodie with no logo.', catch:'60% cotton, 40% polyester. Price changes by color and size.'},
     {name:'Los Angeles Apparel HF09 hoodie', price:78, store:'LA Apparel', url:'https://losangelesapparel.net/products/hf09-heavy-fleece-hoodie-garment-dye', note:'14oz, all cotton, in washed colors close to the Essentials look.', catch:'Stiff until you break it in.'}]},
   {name:'Nike Tech Fleece Windrunner', cat:'Streetwear', price:140, dupes:[
-    {name:'Champion Powerblend full-zip', price:55, store:'Champion', url:'https://www.champion.com/collections/mens-sale/products/champion-powerblend-full-zip-hoodie-c-logo-black', note:'Solid everyday zip-up. Often on sale for $33 to $41.', catch:'Regular fleece, without the slim Tech look.'},
+    {name:'Champion Powerblend full-zip', price:55, store:'Champion', url:'https://www.champion.com/collections/mens-sale/products/champion-powerblend-full-zip-hoodie-c-logo-black', note:'Solid everyday zip-up.', catch:'Regular fleece, without the slim Tech look.'},
     {name:'Nike Club Fleece full-zip', price:70, store:'Nike', url:'https://www.nike.com/t/sportswear-club-fleece-mens-full-zip-hoodie-nR8tst/BV2645-010', note:'Still Nike, half the price.', catch:'Looser cut and softer shape.'}]},
   {name:'Carhartt WIP Double Knee pant', cat:'Streetwear', price:168, dupes:[
     {name:'Dickies 85283 double knee', price:34.99, store:'Dickies', url:'https://www.dickies.com/en-us/products/loose-fit-double-knee-work-pants-dk0852830sv', note:'Loose fit and a skate staple. Bigger sizes cost a few dollars more.', catch:'Twill, not heavy canvas.'},
@@ -75,6 +75,7 @@ const ITEMS = [
     {name:'Marmot PreCip Eco', price:135, store:'Marmot', url:'https://www.marmot.com/p/mens-precip-eco-rain-jacket/SP_3185003/AFS_195115270629.html', note:'Light waterproof shell for normal rain.', catch:'Thinner and less durable.'},
     {name:'Patagonia Torrentshell 3L', price:189, store:'Patagonia', url:'https://www.patagonia.com/product/mens-torrentshell-3-layer-rain-jacket/85241.html', note:'Three-layer shell that scored 78 to the Beta’s 83 in OutdoorGearLab testing.', catch:'Noisier fabric and a boxier fit.', review:['OutdoorGearLab','https://www.outdoorgearlab.com/best-rain-jacket']}]},
   {name:'Stüssy Basic tee', cat:'Streetwear', price:45, dupes:[
+    {name:'Shaka Wear 7.5oz Max Heavyweight tee', price:6.37, store:'BlankStyle', url:'https://www.blankstyle.com/shaka-wear-shmhss-adult-75-oz-max-heavyweight-t-shirt', note:'Wholesale site for blank tees, so it costs a third of retail.', catch:'Shipping is extra, so buy a few at once. Regular fit.'},
     {name:'Shaka Wear 7.5oz oversized tee', price:19.90, store:'Shaka Wear', url:'https://www.shakawear.com/products/7-5oz-max-heavyweight-oversized-tee', note:'Heavy, boxy blank tee.', catch:'No graphic.'},
     {name:'Uniqlo AIRism cotton oversized tee', price:24.90, store:'Uniqlo', url:'https://www.uniqlo.com/us/en/products/E461914-000/00', note:'Smooth, cool fabric with a clean oversized cut.', catch:'No graphic, and lighter than a heavyweight tee.'}]},
   {name:'Audemars Piguet Royal Oak 37mm', cat:'Streetwear', price:30400, dupes:[
@@ -82,8 +83,8 @@ const ITEMS = [
 
   // Sneakers
   {name:'Nike Dunk Low Retro', cat:'Sneakers', price:120, dupes:[
-    {name:'Nike Court Vision Low', price:85, store:'Nike', url:'https://www.nike.com/t/court-vision-low-mens-shoes-FpEqIQ3A', note:'Closest shape, and still Nike. Often on sale for $54 to $64.', catch:'Synthetic leather and fewer colorways.', review:['Street Sneakers Vault','https://streetsneakersvault.com/nike-dunk-low-vs-budget-alternatives-what-to-buy-instead/']},
-    {name:'Reebok Club C 85', price:90, store:'Reebok', url:'https://www.reebok.com/collections/mens-club-c-collection', note:'Clean 80s court shoe. Some colors drop to about $50.', catch:'Slimmer and plainer than a Dunk.'}]},
+    {name:'Nike Court Vision Low', price:85, store:'Nike', url:'https://www.nike.com/t/court-vision-low-mens-shoes-FpEqIQ3A', note:'Closest shape, and still Nike.', catch:'Synthetic leather and fewer colorways.', review:['Street Sneakers Vault','https://streetsneakersvault.com/nike-dunk-low-vs-budget-alternatives-what-to-buy-instead/']},
+    {name:'Reebok Club C 85', price:90, store:'Reebok', url:'https://www.reebok.com/collections/mens-club-c-collection', note:'Clean 80s court shoe.', catch:'Slimmer and plainer than a Dunk.'}]},
   {name:'Adidas Adilette 22 slides', cat:'Sneakers', price:60, dupes:[
     {name:'Adidas Adilette Aqua', price:30, store:'Adidas', url:'https://www.adidas.com/us/adilette-aqua-slides/F35543.html', note:'Same brand, half the price.', catch:'Classic slide shape, not the sculpted one.'}]},
 ];

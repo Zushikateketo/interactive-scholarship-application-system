@@ -35,6 +35,9 @@ h3{font-size:17px;margin:0}
 .p{flex:none;font-weight:700;font-size:20px;white-space:nowrap}
 li .bar{margin:4px 0}
 li p{margin:0}
+.deal::before{content:'Lowest found: ';font-weight:700}
+.deal{margin:6px 0 0}
+.deal a{color:inherit;font-weight:700}
 .n{color:var(--soft)}
 .n a{color:inherit}
 .act{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
@@ -60,6 +63,7 @@ footer{color:var(--soft);border-top:1px solid var(--line);margin-top:32px}
 </main>
 <footer><div class="in">These are regular US list prices, collected in <span id="when"></span>. They change and sales come and go, so check the store before you buy. Everything here is sold under its own brand, with no counterfeits. This site isn't connected to any of these brands and earns nothing from the links.</div></footer>
 <script src="data.js"></script>
+<script src="deals.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
