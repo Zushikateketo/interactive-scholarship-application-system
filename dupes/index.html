@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Dupe finder</title>
+<style>
+*{box-sizing:border-box;min-width:0}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#161616);--ink:light-dark(#141414,#f4f4f4);--soft:light-dark(#5c5c5c,#b5b5b5);--line:light-dark(#d9d9d9,#3a3a3a);--track:light-dark(#ececec,#2b2b2b);--tag:#ffd60a}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Helvetica Neue",Arial,sans-serif}
+header{background:var(--tag);color:#141414}
+.in{max-width:1080px;margin:auto;padding:24px max(16px,4vw)}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;letter-spacing:-.03em;margin:12px 0 8px}
+header p{margin:0 0 20px;max-width:56ch}
+.tools{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}
+label{font-size:14px;font-weight:700}
+input,select{display:block;width:100%;height:46px;margin-top:4px;padding:0 12px;font:inherit;font-weight:400;color:#141414;background:#fff;border:2px solid #141414;border-radius:4px;color-scheme:light}
+#cats{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:4px;background:none;color:inherit;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid #2867ff;outline-offset:2px}
+#count{color:var(--soft);margin:16px 0 0}
+section{border-top:2px solid var(--ink);margin-top:24px;padding-top:14px}
+.top{display:flex;justify-content:space-between;gap:16px;align-items:baseline}
+h2{font-size:22px;line-height:1.2;margin:0}
+.bar{height:10px;background:var(--track);margin:8px 0}
+.bar i{display:block;height:100%;background:var(--tag)}
+.full i{background:var(--ink)}
+ul{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:1fr auto;gap:4px 20px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+section li:first-child{border-top:0}
+h3{font-size:17px;margin:0}
+.p{font-weight:700;font-size:20px;white-space:nowrap}
+li .bar{margin:4px 0}
+.n{margin:0;color:var(--soft)}
+.off{font-weight:700;color:var(--ink)}
+.act{display:flex;gap:8px;justify-content:flex-end}
+.act a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:4px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none}
+footer{color:var(--soft);border-top:1px solid var(--line);margin-top:32px}
+@media(max-width:640px){.tools{grid-template-columns:1fr 1fr}.tools label:first-child{grid-column:1/-1}li{grid-template-columns:1fr}.act{justify-content:flex-start}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>Dupe finder</h1>
+  <p>Cheaper look-alikes for expensive stuff, and the store that sells each one.</p>
+  <div class="tools">
+    <label>Search<input id="q" type="search" placeholder="Try Birkenstock or Target"></label>
+    <label>Max price<select id="max"><option value="">Any</option><option value="25">$25</option><option value="50">$50</option><option value="100">$100</option></select></label>
+    <label>Sort by<select id="sort"><option value="save">Biggest savings</option><option value="price">Lowest price</option><option value="name">Name</option></select></label>
+  </div>
+</div></header>
+<main class="in">
+  <div id="cats" role="group" aria-label="Category"></div>
+  <p id="count" role="status"></p>
+  <div id="list"></div>
+</main>
+<footer><div class="in">Prices were gathered from reviews and store listings in <span id="when"></span> and will change, so check the store before you buy. Everything here is sold under its own brand. No counterfeits.</div></footer>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
