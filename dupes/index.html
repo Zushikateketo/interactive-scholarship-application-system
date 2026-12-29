@@ -4,16 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
 <title>Dupe finder</title>
-<meta name="description" content="Cheaper alternatives to popular consoles, gaming gear, tech, streetwear and sneakers, and where to buy them.">
+<meta name="claude:search" content="A searchable shop guide to cheaper alternatives, or dupes, for popular consoles, gaming gear, tech, streetwear, sneakers, older tech and niche hobby gear. Each entry has a photo, the price, what you give up and a link to a small shop that sells it. People search it in plain words with a price limit, filter by category and condition, and save picks. Yellow header, black and white page with price bars.">
+<meta name="description" content="Cheaper alternatives to popular consoles, gaming gear, tech, streetwear, sneakers, older tech and niche gear, and where to buy them.">
 <style>
 *{box-sizing:border-box;min-width:0}
 :root{color-scheme:light dark;--bg:light-dark(#fff,#161616);--ink:light-dark(#141414,#f4f4f4);--soft:light-dark(#5c5c5c,#b5b5b5);--line:light-dark(#d9d9d9,#3a3a3a);--track:light-dark(#ececec,#2b2b2b);--tag:#ffd60a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Helvetica Neue",Arial,sans-serif}
 header{background:var(--tag);color:#141414}
 .in{max-width:1080px;margin:auto;padding:24px max(16px,4vw)}
 h1{font-size:clamp(34px,6vw,52px);line-height:1.05;letter-spacing:-.03em;margin:12px 0 8px}
 header p{margin:0 0 20px;max-width:56ch}
-.tools{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}
+.tools{display:grid;grid-template-columns:2.4fr 1fr 1.2fr 1.2fr;gap:12px}
+.try{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:10px;font-size:15px}
+.try button{border:0;padding:0;min-height:44px;text-decoration:underline;text-underline-offset:3px}
 label{font-size:14px;font-weight:700}
 input,select{display:block;width:100%;height:46px;margin-top:4px;padding:0 12px;font:inherit;font-size:16px;font-weight:400;color:#141414;background:#fff;border:2px solid #141414;border-radius:4px;color-scheme:light}
 #cats{display:flex;flex-wrap:wrap;gap:8px}
@@ -21,49 +25,60 @@ button{font:inherit;min-height:44px;padding:0 14px;border:1px solid var(--line);
 button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 :focus-visible{outline:3px solid #2867ff;outline-offset:2px}
 #count{color:var(--soft);margin:16px 0 0}
-section{border-top:2px solid var(--ink);margin-top:24px;padding-top:14px}
+section{display:grid;grid-template-columns:120px minmax(0,1fr);gap:0 20px;border-top:2px solid var(--ink);margin-top:28px;padding-top:16px}
 .top{display:flex;justify-content:space-between;gap:16px;align-items:baseline}
 h2{font-size:22px;line-height:1.2;margin:0}
+.big,.pic{display:block;width:120px;height:120px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:4px;padding:6px}
+.pic{width:96px;height:96px;margin-left:24px}
+.none{display:grid;place-items:center;text-align:center;font-size:13px;line-height:1.3;color:var(--soft);background:var(--track)}
 .bar{height:10px;background:var(--track);margin:8px 0}
 .bar i{display:block;height:100%;background:var(--tag)}
 .full i{background:var(--ink)}
-ul{list-style:none;margin:0;padding:0}
-li{display:grid;grid-template-columns:1fr 290px;gap:4px 20px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
-section li:first-child{border-top:0}
+ul{grid-column:1/-1;list-style:none;margin:8px 0 0;padding:0}
+li{display:grid;grid-template-columns:120px minmax(0,1fr) 270px;gap:4px 20px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.real{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:4px 20px;align-items:center}
 h2,h3,p{overflow-wrap:anywhere}
 h3{font-size:17px;margin:0}
 .p{flex:none;font-weight:700;font-size:20px;white-space:nowrap}
-li .bar{margin:4px 0}
-li p{margin:0}
-.deal::before{content:'Lowest found: ';font-weight:700}
-.deal{margin:6px 0 0}
-.deal a{color:inherit;font-weight:700}
-.n{color:var(--soft)}
+li .bar,.real .bar{margin:4px 0}
+li p,.real p{margin:0}
+.n{color:var(--soft);margin:0}
 .n a{color:inherit}
 .act{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 .act a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:4px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none}
 footer{color:var(--soft);border-top:1px solid var(--line);margin-top:32px}
-@media(max-width:760px){.tools{grid-template-columns:1fr 1fr}.tools label:first-child{grid-column:1/-1}li{grid-template-columns:1fr}.act{justify-content:flex-start}}
+footer a{color:inherit}
+footer p{margin:0 0 10px;max-width:80ch}
+@media(min-width:861px){.head>.top,.head>.bar{margin-right:290px}} /* same width as the dupes, so bars compare fairly */
+@media(max-width:860px){li{grid-template-columns:120px minmax(0,1fr)}.real{grid-template-columns:minmax(0,1fr)}.act{justify-content:flex-start;grid-column:2}.real .act{grid-column:auto}}
+@media(max-width:760px){.tools{grid-template-columns:repeat(3,minmax(0,1fr))}.tools label:first-child{grid-column:1/-1}}
+@media(max-width:560px){section{grid-template-columns:72px minmax(0,1fr);gap:0 12px}.big,.pic{width:72px;height:72px;padding:3px;margin:0}.real{grid-column:1/-1}li{grid-template-columns:72px minmax(0,1fr);gap:4px 12px;align-items:start}input,select{padding:0 8px}select{padding:0 2px}.none{font-size:13px}}
 </style>
 </head>
 <body>
 <header><div class="in">
   <h1>Dupe finder</h1>
-  <p>Cheaper picks for consoles, gaming gear, tech and streetwear, with what you give up and where to buy.</p>
+  <p>Cheaper picks for consoles, tech, streetwear and niche gear, with what you give up and which small shop has it.</p>
   <div class="tools">
-    <label>Search<input id="q" type="search" placeholder="Try hoodie, PS5 or Nike"></label>
+    <label>Search<input id="q" type="search" placeholder="Headphones under 100" autocomplete="off"></label>
     <label>Max price<select id="max"><option value="">Any</option><option value="50">$50</option><option value="100">$100</option><option value="200">$200</option><option value="500">$500</option></select></label>
-    <label>Sort by<select id="sort"><option value="featured">Featured</option><option value="save">Biggest savings</option><option value="price">Lowest price</option><option value="name">Name</option></select></label>
+    <label>Condition<select id="cond"><option value="">Any</option><option value="new">New</option><option value="used">Used or refurbished</option></select></label>
+    <label>Sort by<select id="sort"><option value="featured">Best match</option><option value="save">Biggest savings</option><option value="price">Lowest price</option><option value="name">Name</option></select></label>
   </div>
+  <div class="try"><button data-try="headphones under 100">headphones under 100</button><button data-try="refurbished apple">refurbished apple</button><button data-try="gats">gats</button><button data-try="retro handheld">retro handheld</button></div>
 </div></header>
 <main class="in">
   <div id="cats" role="group" aria-label="Category"></div>
   <p id="count" role="status"></p>
   <div id="list"></div>
 </main>
-<footer><div class="in">These are regular US list prices, collected in <span id="when"></span>. They change and sales come and go, so check the store before you buy. Everything here is sold under its own brand, with no counterfeits. This site isn't connected to any of these brands and earns nothing from the links.</div></footer>
+<footer><div class="in">
+  <p>Prices were collected on <span id="when"></span>, before shipping, tax and import duty. They move fast, so check the shop before you buy. The big price for each original is its regular US list price.</p>
+  <p>Links go to small shops, refurbishers and the smaller brands' own stores. Everything here is sold under its own brand, with no counterfeits. This site isn't connected to any of these brands or shops and earns nothing from the links.</p>
+  <p>Product photos belong to the brands and shops. Colors may differ from the one on sale. <span id="credits"></span></p>
+</div></footer>
 <script src="data.js"></script>
-<script src="deals.js"></script>
+<script src="search.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
