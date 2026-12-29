@@ -1,11 +1,13 @@
 // ==UserScript==
 // @name         Taobao in English
-// @version      1.0
+// @version      1.1
 // @description  English search bar and dollar prices on Taobao, Tmall, 1688 and Goofish
 // @match        https://*.taobao.com/*
 // @match        https://*.tmall.com/*
 // @match        https://*.1688.com/*
 // @match        https://*.goofish.com/*
+// @exclude-match https://passport.taobao.com/*
+// @exclude-match https://login.taobao.com/*
 // @run-at       document-idle
 // @noframes
 // @grant        none
@@ -21,6 +23,7 @@ var TB_WORDS = {"baggy": ["宽松", 0], "loose": ["宽松", 0], "wide leg": ["�
 var TB_LABELS = {"加入购物车": "Add to cart", "购物车": "Cart", "立即购买": "Buy now", "领券购买": "Buy with coupon", "包邮": "Free China shipping", "综合": "Best match", "销量": "Most sold", "价格": "Price", "收藏": "Save", "客服": "Message seller", "评价": "Reviews", "预售": "Presale", "定金": "Deposit", "现货": "In stock", "尺码": "Size", "颜色分类": "Color", "颜色": "Color", "数量": "Quantity", "登录": "Log in", "亲，请登录": "Log in", "免费注册": "Sign up", "店铺": "Shop", "进店": "Visit shop", "券后": "After coupon", "搜索": "Search", "天猫": "Tmall", "淘宝": "Taobao", "我的淘宝": "My Taobao", "已售": "Sold", "发货地": "Ships from", "商品详情": "Details", "用户评价": "Reviews", "参数信息": "Specs", "7天无理由退货": "7-day returns", "退货宝": "Return shipping covered", "筛选": "Filter", "区间": "Price range", "下一页": "Next", "上一页": "Previous"};
 (() => {
   if (window.top !== window || document.getElementById('tb-en')) return;
+  if (/^(passport|login|reg|member1?|havanalogin|ipassport)\./.test(location.hostname)) return; // stay off sign-in pages
   const RATE = 6.69; // yuan per US dollar, Dec 27 2026. Change this when it drifts.
   const HAN = /\p{Script=Han}/u;
   const SKIP = 'script,style,noscript,textarea,input,code,[contenteditable=true],#tb-en';
@@ -30,6 +33,7 @@ var TB_LABELS = {"加入购物车": "Add to cart", "购物车": "Cart", "立即�
   // ---- bar ----
   const host = document.createElement('div');
   host.id = 'tb-en';
+  host.translate = false;
   const root = host.attachShadow({ mode: 'open' });
   root.innerHTML = `<style>
     :host{all:initial;position:fixed;left:0;right:0;bottom:0;z-index:2147483647}
@@ -40,7 +44,7 @@ var TB_LABELS = {"加入购物车": "Add to cart", "购物车": "Cart", "立即�
     form.min>:not(#h){display:none}form.min{background:none;padding:6px;justify-content:flex-end}#h{background:#ff5a00}
     input,select{font-size:16px}form{padding-bottom:calc(10px + env(safe-area-inset-bottom))}[hidden]{display:none}
     :focus-visible{outline:3px solid #7db5ff;outline-offset:1px}#m{flex-basis:100%}#m:empty{display:none}
-  </style><form>
+  </style><form translate="no">
     <input id="q" placeholder="Search in English" aria-label="Search in English">
     <input id="max" type="number" min="0" placeholder="Max $" aria-label="Max price in dollars">
     <select id="s" aria-label="Sort by"><option value="">Best match</option><option value="sale-desc">Most sold</option><option value="price-asc">Lowest price</option></select>
