@@ -43,6 +43,8 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--blue
 .chk{display:flex;gap:11px;align-items:center;min-height:44px}
 .note{background:var(--tint);border-radius:6px;padding:11px 13px;margin-top:12px}
 .out{white-space:pre-wrap;overflow-wrap:anywhere}
+.nq{background:var(--tint);border-radius:6px;padding:14px 16px;margin-bottom:16px}.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0 20px;margin-top:6px}#nqv{margin-top:10px;max-width:340px}
+.rules{list-style:none;margin:0;padding:0}.rules li{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}.rules li:first-child{border:0}.rules li>span:first-child{flex:1 1 220px}.rules .bad{color:light-dark(#c4210b,#ff9a86)}
 .empty{padding:34px 0;max-width:52ch}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px 28px;margin-top:14px}
 fieldset{border:0;padding:0;margin:0}label.f{display:block;font-weight:600}label.f>*{margin-top:5px;font-weight:400}
@@ -54,14 +56,15 @@ fieldset{border:0;padding:0;margin:0}label.f{display:block;font-weight:600}label
 @media(max-width:480px){#next{gap:8px 16px}#list li{grid-template-columns:60px minmax(0,1fr);padding-inline:0}}
 </style></head><body>
 <header><div class="w"><h1>Scholarship queue</h1><div id="next"></div><div id="stats"></div></div></header>
-<nav aria-label="Pages"><div class="w"><a href="#queue-list">Queue</a><a href="#my-info">My info</a><a href="#find-more">Find more</a></div></nav>
+<nav aria-label="Pages"><div class="w"><a href="#queue-list">Queue</a><a href="#my-info">My info</a><a href="#paperwork">Paperwork</a><a href="#find-more">Find more</a></div></nav>
 <div class="w" id="warn" hidden><p class="note">Saving isn't available in this view, so changes last only until you close the page.</p></div>
 <main class="w">
 <div id="v-queue"><div id="queue"><div id="left">
 <div class="bar" id="tabs"></div>
-<div class="bar" style="padding-top:0"><input id="q" type="search" placeholder="Search" aria-label="Search scholarships"><select id="eff" aria-label="Effort"><option value="0">Any effort</option><option value="1">Quick entries only</option><option value="2">Quick and medium</option></select><button id="ics" hidden>Save dates to calendar</button></div>
-<ul id="list"></ul></div><div id="work" hidden></div></div></div>
+<div class="bar" style="padding-top:0"><input id="q" type="search" placeholder="Search" aria-label="Search scholarships"><select id="eff" aria-label="Effort"><option value="0">Any effort</option><option value="1">Quick entries only</option><option value="2">Quick and medium</option><option value="ne">No essay</option><option value="new">New this month</option></select><select id="sort" aria-label="Sort by"><option value="fit">Best match first</option><option value="date">Soonest deadline</option></select><button id="ics" hidden>Save dates to calendar</button></div>
+<div id="nq"></div><ul id="list"></ul><button id="more" hidden>Show more</button><p class="meta" id="upd" style="padding:18px 0 40px"></p></div><div id="work" hidden></div></div></div>
 <div id="v-info" class="pg" hidden></div>
+<div id="v-paper" class="pg" hidden></div>
 <div id="v-find" class="pg" hidden>
 <div id="webs"><h2>Search the web for more</h2><p>Claude looks for scholarships you don't have yet. It only sends what you type here, never your background answers. Type anything you want it to use.</p>
 <form id="sf"><div class="row"><input id="sq" style="flex:1 1 260px;width:auto" placeholder="Robotics, my county, credit unions, a parent's employer" aria-label="What to look for" required><button class="pri" id="sgo">Search</button></div></form>
@@ -70,5 +73,6 @@ fieldset{border:0;padding:0;margin:0}label.f{display:block;font-weight:600}label
 <form id="af"><div class="form"><label class="f">Name<input id="an" required maxlength="120"></label><label class="f">Deadline<input id="ad" type="date"></label><label class="f">Amount<input id="aa" placeholder="$1,000" maxlength="40"></label><label class="f">Link<input id="au" type="url" placeholder="https://"></label></div><div class="row"><button class="pri">Add to queue</button></div></form></div>
 </main><div id="msg" role="status" hidden></div>
 <script src="data.js"></script>
+<script src="more.js"></script>
 <script src="app.js"></script>
 </body></html>

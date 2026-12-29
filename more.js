@@ -1,0 +1,312 @@
+const UPDATED='2026-12-29';
+// One scholarship per line, columns split by |
+// id | when | name | sponsor | amount | effort 1-3 | rules | link | needs | note | own question | date added
+// when: 2027-02-01 (listed date), 2027-02-01! (confirmed on the sponsor's site), 03 (usually closes in March 2027), 11+ (November 2027), or words like Every month
+// rules: g2.5 = min GPA, G3.5 = max GPA, need = must be true, a/b = either one, s:MO,IL = states, f:cs/mech = fields
+// needs: letters from NEEDS in app.js. note: extra rules in plain words. own question: a yes/no only this one asks
+const MORE=String.raw`
+pell|Rolling|Federal Pell Grant (FAFSA)|US Department of Education|Up to about $7,000 a year|1|need|https://studentaid.gov/h/apply-for-aid/fafsa|FD|File the FAFSA first. It also unlocks state grants, work-study and most need-based scholarships. The official form is always free.
+seog|Rolling|Federal SEOG Grant|US Department of Education|$100 to $4,000 a year|1|need|https://studentaid.gov/understand-aid/types/grants/fseog|F|Comes through your college and runs out, so file the FAFSA early.
+unionplus|2027-01-31!|Union Plus Scholarship|Union Plus|$500 to $4,000|2|union|https://www.unionplus.org/benefits/education/union-plus-scholarships|ATER|The union member needs a year of continuous membership by May 31.|Is your parent's union part of Union Plus (most AFL-CIO unions are)?
+teamsters|03|James R. Hoffa Memorial Scholarship|Teamsters|$1,000 to $10,000|2|union|https://teamster.org|ATSP|For high school seniors.|Is a parent or grandparent an active or retired Teamster?
+iam|02|IAM Scholarship Competition|Machinists Union|Varies|2|union|https://www.goiam.org|ATRSP||Is a parent in the Machinists union (IAM)?
+cwa|04|Joe Beirne Foundation Scholarship|Communications Workers of America|Varies|1|union|https://cwa-union.org|AP|Winners are drawn by lottery.|Is a parent or grandparent in CWA?
+apwu|03|E.C. Hallbeck Memorial Scholarship|American Postal Workers Union|Varies|2|union|https://apwu.org|ATERP||Is a parent in the APWU?
+atu|01|ATU Scholarship Competition|Amalgamated Transit Union|Varies|2|union|https://www.atu.org|ATEP||Is a parent in the transit union (ATU)?
+ufcw|05|UFCW Charity Foundation Scholarship|UFCW|Varies|2|union|https://www.ufcw.org|AEP||Are you or a parent in the UFCW (grocery, meatpacking, retail)?
+aft|2027-03-31|Robert G. Porter Scholars Program|American Federation of Teachers|Varies|2|union|https://www.aft.org|ATERP||Is a parent in the AFT?
+afscme|12+|AFSCME Family Scholarship|AFSCME|$2,000 a year|2|union|https://www.afscme.org|ATERSP||Is a parent in AFSCME?
+usw|03|United Steelworkers scholarships|United Steelworkers districts|Varies|2|union|https://www.usw.org|AP|These run through districts and locals. Ask the local.|Is a parent in the Steelworkers (USW)?
+ibew|04|IBEW local union scholarships|IBEW locals|Varies|2|union|https://www.ibew.org|AP|Most are run by the local, so call them.|Is a parent in the IBEW?
+opeiu|06|Howard Coughlin Memorial Scholarship|OPEIU|Varies|2|union|https://www.opeiu.org|ATP||Is a parent in the OPEIU?
+bctgm|03|BCTGM Scholarship Program|Bakery, Confectionery, Tobacco Workers|Varies|2|union|https://bctgm.org|ATSP||Are you or a parent in the BCTGM?
+smart|03|SMART Scholarship Fund|Sheet Metal, Air, Rail, Transportation Workers|Varies|2|union|https://www.smart-union.org|ATEP||Is a parent in SMART?
+umwa|04|UMWA scholarships|United Mine Workers|Varies|2|union|https://umwa.org|AP||Is a parent or grandparent in the Mine Workers?
+seiu|03|SEIU scholarships|Service Employees International Union|Varies|2|union|https://www.seiu.org|AEP|Many are run by the local.|Is a parent in SEIU?
+swe|2027-03-31!|SWE Emerging First Year Scholars|Society of Women Engineers|$1,000 to $15,000+|2|woman g3.5 f:cs/cyber/mech/elec/mfg/civil/aero/chem/energy/env|https://swe.org/scholarships-overview/|ATER|Opens Feb 8. For seniors starting an ABET-accredited engineering or computing program.
+nsbe|11+|NSBE Scholarships|National Society of Black Engineers|Varies|2|black f:cs/cyber/mech/elec/mfg/civil/aero/chem/energy|https://nsbe.org|MTEW|You need a paid membership.
+shpe|07|ScholarSHPE|Society of Hispanic Professional Engineers|$1,000 to $5,000|2|hisp f:cs/cyber/mech/elec/mfg/civil/aero/chem/energy/math/bio|https://shpe.org|MTEW|Members only. Check this year's GPA minimum.
+sae|01|SAE International Engineering Scholarships|SAE International|Varies|2|g3.0 f:mech/elec/aero/mfg|https://www.sae.org|ATES|A few of these are tied to specific colleges and ask for a higher GPA.
+spie|02|SPIE Optics and Photonics Scholarship|SPIE|Varies|2|f:elec/mech/other/energy|https://spie.org|AMER|Open to high school seniors heading into optics or photonics. Students need a membership.
+nbt|03|SparkForce Scholarships (was Nuts, Bolts and Thingamajigs)|Fabricators and Manufacturers Association foundation|$1,500 to $2,500|2|g2.5 f:mfg/trades/mech|https://www.nutsandboltsfoundation.org/requirements/|ATER|2.5 GPA for trade, community and technical colleges, 3.0 for universities. Has had fall and spring rounds.
+haas|Through your school|Gene Haas Foundation Scholarships|Gene Haas Foundation|Varies|2|f:mfg/trades/mech|https://ghaasfoundation.org|A|The foundation gives money to machining programs, and the program picks students. Ask the college about it.
+davidson|02|Davidson Fellows Scholarship|Davidson Institute|$10,000 to $100,000|3||https://www.davidsongifted.org|AJRE|For 18 and under with a major finished project in STEM or the arts. Only worth it if you already have one.
+isef|03|Regeneron ISEF (through your regional fair)|Society for Science|$500 to $75,000+|3||https://www.societyforscience.org/isef/|JO|You qualify by winning a regional or state fair.|Do you have a science or engineering fair project this year?
+jshs|01|Junior Science and Humanities Symposium|JSHS|$1,000 to $12,000|3||https://www.jshs.org|JVO|Regional contests lead to nationals.|Do you have original STEM research you could present?
+explora|2027-01-27|ExploraVision|Toshiba and NSTA|Up to $10,000 savings bond|3||https://www.exploravision.org|JNE|Teams of 2 to 4 imagine a technology 10+ years out. Needs a teacher coach.
+water|04|Stockholm Junior Water Prize (US)|Water Environment Federation|Up to $10,000 nationally|3||https://www.wef.org|JE|Entries go through your state.|Do you have a water-related science project?
+breakthrough|06|Breakthrough Junior Challenge|Breakthrough Prize Foundation|$250,000|3||https://breakthroughjuniorchallenge.org|VA|Explain a big idea in science or math in a short video. Ages 13 to 18.
+engirl|02|EngineerGirl Writing Contest|National Academy of Engineering|Up to $1,000|2||https://www.engineergirl.org|E|Open to every gender, grades 3 to 12.
+m3|2027-02-19!|MathWorks Math Modeling Challenge (M3)|SIAM|Up to $20,000 per team|3||https://m3challenge.siam.org|NJ|Register by 5pm ET. The contest runs Feb 26 to March 1. Free, for teams of 3 to 5 juniors and seniors with a teacher coach.
+lmstem|04|Lockheed Martin STEM Scholarship|Lockheed Martin|$10,000 a year|3|g2.5 need f:cs/cyber/mech/elec/mfg/civil/aero/math/chem|https://www.lockheedmartin.com/en-us/careers/students-early-careers/lockheed-martin-stem-scholarship.html|ATEF|The minimum GPA has been 2.5. One source says new awards were paused in 2025, so check that it's open before you write anything.
+lmvoc|04|Lockheed Martin Vocational Scholarship|Lockheed Martin|Varies|2|f:trades/mfg/elec/aero|https://www.lockheedmartin.com/en-us/careers/students-early-careers/vocational-scholarship.html|ATE|For trade and technical programs.
+bhw|2027-04-15|Women in STEM Scholarship|The BHW Group|$3,000|2|woman|https://thebhwgroup.com/scholarship|AE|For college students or seniors starting college in STEM.
+wams|03|Women at Microsoft Scholarship|Microsoft|$5,000|2|woman g3.0 f:cs/cyber/mech/elec/math/civil/aero/chem/game|https://www.microsoft.com/en-us/diversity/programs/women-at-microsoft-scholarship|ATER|For high school seniors.
+hola|03|HOLA at Microsoft Scholarship|Microsoft|$2,500 to $10,000|2|hisp g3.0 f:cs/cyber/mech/elec|https://www.microsoft.com/en-us/diversity/programs/hola-scholarship.aspx|ATER|For high school seniors who are US citizens, permanent residents or DACA recipients.
+smartdod|12+|SMART Scholarship-for-Service|US Department of Defense|Full tuition plus stipend|3|g3.0|https://www.smartscholarship.org|ATERW|Next one you can do as a college freshman. You work for the DoD after you graduate. US citizens, 18 or older.
+sfs|At your college|CyberCorps Scholarship for Service|National Science Foundation and OPM|Up to full tuition plus stipend|3|f:cs/cyber|https://sfs.opm.gov|ATERI|You apply through a participating college once you're enrolled, so check its list when you pick a school. You owe government work after.
+hvacw|06|Women in HVACR Scholarship|Women in HVACR|$2,000|2|woman f:trades/mech/energy|https://www.womeninhvacr.org|AER|
+rees|06|Clifford H. Ted Rees Jr. Scholarship|Rees Scholarship Foundation|Up to $2,000|2|f:trades|https://www.reesscholarship.org|AEPR|You need to be enrolled in an HVACR program.
+techforce|03|TechForce Foundation Scholarships|TechForce Foundation|Varies|2|f:trades/mech|https://techforce.org|AEP|For auto, diesel, aviation and collision tech programs.
+aftermkt|2027-03-31|Automotive Aftermarket Scholarships|University of the Aftermarket Foundation|Varies|2|f:trades/mech/mfg/elec|https://www.automotivescholarships.com|ATER|One form covers many awards for car-industry careers.
+collision|03|Collision Repair Education Foundation Scholarships|Collision Repair Education Foundation|Varies|2|f:trades|https://collisioneducationfoundation.org|ATER|
+aea|04|AEA Educational Foundation Scholarships|Aircraft Electronics Association|$1,000+|2|g2.5 f:aero/elec/trades|https://aea.net|ATER|For avionics and aircraft repair programs.
+aopa|02|AOPA High School Flight Training Scholarship|AOPA Foundation|Varies|2||https://www.aopa.org|AERM|Pays for flying lessons, not college.|Do you want to learn to fly?
+eaa|03|EAA Aviation Scholarships|Experimental Aircraft Association|Varies|2|f:aero/mech/trades|https://www.eaa.org|AERM|
+homer|01|LeRoy W. Homer Jr. Flight Scholarship|LeRoy W. Homer Jr. Foundation|Flight training|3||https://www.leroywhomerjr.org|ATER|Ages 16 to 23. Pays for training toward a pilot certificate.|Do you want to become a pilot?
+wai|11+|Women in Aviation Scholarships|Women in Aviation International|Varies|2|woman f:aero/trades/mech|https://www.wai.org|AMER|
+ama|04|Charles H. Grant Scholarship|Academy of Model Aeronautics|Varies|2||https://www.modelaircraft.org|ATEP||Do you fly model planes or drones with an AMA membership?
+ans|04|ANS Incoming Freshman Scholarship|American Nuclear Society|$1,000|2|f:energy/mech/elec/chem/other|https://www.ans.org|ATER|For seniors heading into nuclear engineering or science.
+ams|02|AMS Freshman Undergraduate Scholarship|American Meteorological Society|$2,500 a year|2|g3.0 f:env/other|https://www.ametsoc.org|ATER|For weather, ocean and climate science majors.
+spe4|04|SPE Foundation Scholarships|Society of Plastics Engineers|$1,000 to $10,000|2|f:mfg/chem/mech|https://www.4spe.org|ATERW|For careers in plastics.
+sbe|07|SBE Youth Scholarship|Society of Broadcast Engineers|$1,000 to $3,000|2|f:elec/cs/other|https://sbe.org|ATER|For graduating seniors interested in the technical side of broadcasting.
+arrl|2026-12-31!|ARRL Foundation Scholarships|ARRL Foundation|$500 to $25,000|2|ham|https://www.arrl.org/scholarship-program|ATE|Closes at 12pm EST after an extension. One application covers 150+ awards. You need an active FCC ham license.
+seg|03|SEG Scholarship|Society of Exploration Geophysicists|$500 to $10,000|2|f:env/energy/other|https://seg.org|ATER|For geophysics and related majors.
+actuary|05|Actuarial Diversity Scholarship|The Actuarial Foundation|$1,000 to $4,000|2|black/hisp/native/aapi g3.0 f:math|https://actuarialfoundation.org|ATERS|Check the math test score rule and which groups qualify.
+apex|07|Minecraft Scholarship|Apex Hosting|$2,000|2||https://apexminecrafthosting.com/minecraft-scholarship/|EP|500 words on how Minecraft helped your education or career. You need to be starting or in college.
+aabe|04|AABE Scholarships|American Association of Blacks in Energy|Varies|2|black g3.0 f:energy/mech/elec/chem/civil/math/other|https://www.aabe.org|ATER|
+dfbsst|06|DFBSST Scholarship|Development Fund for Black Students in Science and Technology|Up to $3,000|2|black|https://dfbsstscholarship.org|ATERS|For STEM majors at certain HBCUs.|Are you planning on an HBCU?
+uncf|Rolling|UNCF scholarship portal|UNCF|Varies|2|black|https://uncf.org/scholarships|ATEF|One profile, lots of scholarships. Many use a 2.5 GPA floor, and some are open to everyone.
+tmcf|Rolling|Thurgood Marshall College Fund Scholarships|TMCF|Varies|2|black|https://www.tmcf.org|ATER||Are you planning on a public HBCU?
+jackjill|04|Jack and Jill of America Foundation Scholarship|Jack and Jill of America Foundation|$1,500 to $2,500|2|black fouryear|https://www.jackandjillfoundation.org|ATER|Not open to members' kids. Check this year's GPA minimum.
+naacp|05|NAACP Scholarships|NAACP|Varies|2|black|https://naacp.org|ATER|Several awards with different rules, including STEM ones.
+lulac|03|LULAC National Scholarship Fund|LULAC and LNESC|$250 to $2,000|2|hisp|https://www.lnesc.org|ATER|Runs through local councils. GPA rules depend on the award.
+hacu|05|HACU Scholarship Program|Hispanic Association of Colleges and Universities|Varies|2|hisp|https://hacu.net/programs/hacu-scholarship-program/|ATE|You need to be going to a HACU member college.
+hsctx|04|Hispanic Scholarship Consortium Scholars|Hispanic Scholarship Consortium|Varies|2|hisp g2.5 s:TX|https://www.hispanicscholar.org/apply|ATE|
+laef|03|LAEF Scholarship|Latin American Educational Foundation|$2,500 to $4,000|2|hisp g2.0 s:CO|https://www.laefcolorado.org|ATEF|
+telacu|06|TELACU College Success Program|TELACU Education Foundation|$500 to $5,000|2|firstgen need fouryear g2.5 s:CA,IL,NY,TX|https://telacu.com|ATERF|STEM and business majors preferred.
+esperanza|07|Esperanza Education Fund|Esperanza Education Fund|Up to $10,000|3|need immig s:DC,MD,VA|https://www.esperanzafund.org/scholarship-program|ATERI|You or both parents were born outside the US.
+jacl|03|JACL National Scholarship|Japanese American Citizens League|Varies|2|aapi|https://jacl.org|AMTER|Freshman applications go through a local chapter. Members only.
+kasf|06|KASF Scholarship|Korean American Scholarship Foundation|$500 to $5,000|2|aapi|https://www.kasf.org|ATERF||Are you Korean American?
+uspaacc|03|USPAACC College Scholarship|US Pan Asian American Chamber Education Foundation|$3,000 to $5,000|2|aapi|https://uspaacc.com|ATERF|For high school seniors. Check this year's GPA minimum.
+cobell|03|Cobell Scholarship|Indigenous Education Inc.|Varies|2|native need|https://cobellscholar.org|ATEFP||Are you an enrolled member of a federally recognized tribe?
+nativefwd|06|Native Forward Scholars Fund|Native Forward|Varies|2|native|https://www.nativeforward.org|ATEFP|Enrollment and descent rules depend on the award.
+ctd|03|Catching the Dream Scholarship|Catching the Dream|Varies|3|native|https://www.catchingthedream.org|ATERSP|
+aaia|06|AAIA Undergraduate Scholarship|Association on American Indian Affairs|Varies|2|native g2.5|https://www.indian-affairs.org|ATEP|
+bia|Rolling|Bureau of Indian Education Higher Education Grant|Your tribe|Varies|2|native need|https://www.bie.edu|AFP|You apply through your tribe's education office.|Are you a member of, or at least one-quarter descended from, a federally recognized tribe?
+pointflag|01|Point Foundation Flagship Scholarship|Point Foundation|Varies|3|lgbtq fouryear|https://pointfoundation.org|ATERI|
+pflag|05|PFLAG National Scholarship Program|PFLAG|$1,000 to $5,000|2|lgbtq|https://pflag.org|AER|For graduating seniors. Allies have qualified in past years too.
+gammamu|03|Gamma Mu Foundation Scholarships|Gamma Mu Foundation|$1,000 to $2,500|2|lgbtq|https://gammamufoundation.org|ATE||Are you a gay man?
+queerf|02|Queer Foundation Essay Contest|Queer Foundation|$1,000|2|lgbtq|https://queerfoundation.org|E|For high school seniors.
+equality|01|eQuality Scholarship|eQuality Scholarship Collaborative|$6,000|2|lgbtq s:CA|https://www.equalityscholarship.org|ATER|
+pridef|01|Pride Foundation Scholarships|Pride Foundation|Varies|2|lgbtq s:AK,ID,MT,OR,WA|https://pridefoundation.org|AER|One application for 60+ awards.
+zamora|06|Pedro Zamora Young Leaders Scholarship|National AIDS Memorial|$5,000|2|g2.5|https://www.aidsmemorial.org/pedro-zamora-scholarship|ATER|For seniors and college students active in public health, service or HIV work.
+nfb|2027-03-31|NFB National Scholarship Program|National Federation of the Blind|$8,000|2|blind|https://nfb.org/scholarships|ATERI|You need to be legally blind in both eyes.
+acb|02|ACB and AFB Scholarships|American Council of the Blind|$2,000 to $7,500|2|blind|https://www.acb.org|ATERI|You need to be legally blind.
+lhguild|03|Lighthouse Guild Scholarship|Lighthouse Guild|Up to $10,000|2|blind|https://lighthouseguild.org|ATER|For high school seniors who are US citizens or legal residents.
+crs|04|Christian Record Services Scholarship|Christian Record Services|Varies|2|blind|https://www.christianrecord.org|AR|
+hah|2027-03-31|Help America Hear Scholarship|Help America Hear|$4,000 plus hearing aids|2|deaf|https://www.helpamericahear.org|AER|For high school seniors who use hearing aids.
+oar|04|Schwallie Family Scholarship|Organization for Autism Research|$3,000|2|autism|https://researchautism.org|AEP|OAR also runs the Hussman and Synchrony awards for autistic students.
+risefdn|02|RiSE Scholarship|RiSE Scholarship Foundation|$2,500|2|ld g2.5|https://risescholarshipfoundation.org|ATERP|For high school seniors who learn differently.
+marion|05|Marion Huber Learning Through Listening Award|Learning Ally|$2,000 to $6,000|2|ld g3.0|https://learningally.org|ATER||Are you a Learning Ally audiobook member?
+moss|03|Judith Cary Memorial / P. Buckley Moss Scholarships|P. Buckley Moss Foundation|$1,500|2|ld art|https://mossfoundation.org|ANJ|For seniors with a learning difference who are planning a visual arts career.
+limegoogle|04|Lime Connect Scholarships|Lime Connect|Varies|2|disability|https://limeconnect.com/opportunities/scholarships-awards/|ATEW|Several awards. Some are for current college students, so also check it next fall.
+sallchron|2027-03-15|Achievement Scholarship: chronic illness|Sallie|$1,500|1|t1d/epilepsyc/bleeding/cf/sickle/spina/autoimmune/hydro/sleep/cancer|https://www.sallie.com/scholarships/scholly/achievement-scholarship-for-students-with-a-history-of-chronic-illness|A|No minimum GPA.
+cancerfc|01|Cancer for College Scholarship|Cancer for College|$2,000 to $10,000|2|cancer need|https://cancerforcollege.org|ATERD|For cancer survivors and amputees.
+paf|02|Scholarship for Survivors|Patient Advocate Foundation|$3,000 a year|2|cancer/t1d/epilepsyc/bleeding/cf/sickle/spina/autoimmune/hydro need g3.0|https://www.patientadvocate.org|ATEFD|For people treated for a serious illness in the past five years.
+nccf|05|NCCF Survivor Scholarship|National Collegiate Cancer Foundation|$1,000+|2|cancer|https://collegiatecancer.org|AERD|Ages 18 to 35.
+csf|Twice a year|Cancer Survivors' Fund Scholarship|Cancer Survivors' Fund|Varies|2|cancer|https://www.cancersurvivorsfund.org|AERD|
+pcrf|2027-02-28|PCRF Survivor Scholarship|Pediatric Cancer Research Foundation|Up to $5,000|2|cancer|https://pcrf-kids.org|AED|For people treated for childhood cancer.
+t1dsch|04|Diabetes Scholars|Diabetes Scholars / Breakthrough T1D|Varies|2|t1d|https://diabetesscholars.org|ATER|For high school seniors with type 1 diabetes.
+hfa|05|HFA Educational Scholarships|Hemophilia Federation of America|Varies|2|bleeding|https://www.hemophiliafed.org|AERD|
+cfsf|03|CFSF Scholarship|Cystic Fibrosis Scholarship Foundation|$1,000 to $10,000|2|cf|https://www.cfscholarship.org|ATED|
+enash|04|Elizabeth Nash Foundation Scholarship|Elizabeth Nash Foundation|$1,000 to $2,500|2|cf|https://www.elizabethnashfoundation.org|ATERD|
+sba|03|Spina Bifida Association Scholarships|Spina Bifida Association|Varies|2|spina|https://www.spinabifidaassociation.org|ATERD|
+abbvie|03|AbbVie Immunology Scholarship|AbbVie|Varies|2|autoimmune|https://scholarshipamerica.org/scholarship/abbvieimmunologyscholarship/|ATERD|For conditions like Crohn's, ulcerative colitis, juvenile arthritis, psoriasis and lupus. Check the list.
+hydro|04|Hydrocephalus Association Scholarships|Hydrocephalus Association|$1,000|2|hydro|https://www.hydroassoc.org|AER|Ages 17 to 30.
+jackjulie|03|Jack and Julie Narcolepsy Scholarship|Project Sleep|$1,000|2|sleep|https://project-sleep.com|AED|For high school seniors with narcolepsy or idiopathic hypersomnia.
+rareis|04|RAREis Scholarship|Amgen and EveryLife Foundation|$5,000|2||https://scholarshipamerica.org/scholarship/rareis/|ATED|Ages 17 and up.|Do you have a diagnosed rare disease?
+casey|2027-03-31|Casey Family Scholars|Foster Care to Success|Up to $5,000|2|foster|https://www.fc2success.org|ATER|You were in foster care the year before turning 18, adopted from care after 16, or orphaned.
+etv|06|Education and Training Voucher (Chafee ETV)|Your state|Up to $5,000 a year|2|foster|https://www.fc2success.org|AFP|Every state has a version for youth from foster care.
+fosterlove|04|Family Fellowship|Foster Love|Varies|2|foster|https://fosterlove.com/family-fellowship-scholarship/|ATER|The page says it opens in 2027 and seniors are encouraged to apply.
+lifelessons|2027-03-01!|Life Lessons Scholarship|Life Happens|Varies|2|lostparent|https://lifehappens.org|EV|Opens Feb 1. Essay up to 500 words or a video up to 3 minutes about losing a parent or guardian. Ages 17 to 24.
+kidschance|05|Kids' Chance Scholarships|Kids' Chance of America|Varies|2|workhurt|https://kidschance.org|ATERF|Each state runs its own.
+copssch|06|COPS Scholarship|Concerns of Police Survivors|Varies|2|responder|https://www.concernsofpolicesurvivors.org|AP|
+nfff|03|NFFF Scholarship|National Fallen Firefighters Foundation|Varies|2|responder|https://www.firehero.org|ATER|
+fallenpat|Rolling|Children of Fallen Patriots Foundation|Children of Fallen Patriots|About $6,250 a year|2|fallen|https://www.fallenpatriots.org|AP|
+freedomall|07|Freedom Alliance Scholarship|Freedom Alliance|Varies|2|fallen|https://freedomalliance.org|ATEP|
+folds|2027-03-31|Folds of Honor Higher Education Scholarship|Folds of Honor|Up to $5,000|2|fallen|https://foldsofhonor.org|ATEP|First responder families can qualify too.
+fry|Rolling|Fry Scholarship and Chapter 35 (DEA)|US Department of Veterans Affairs|Up to full tuition|1|fallen|https://www.va.gov/education/survivor-dependent-benefits/|AP|Benefits, not a contest. If you qualify, you get it.
+legacy|04|American Legion Legacy Scholarship|The American Legion|Varies|2|fallen|https://www.legion.org/scholarships|ATERFP|For kids of post-9/11 service members who died or have a 50%+ disability rating.
+alawar|03|Children of Warriors National Presidents' Scholarship|American Legion Auxiliary|$5,000|2|vet|https://www.legion-aux.org|ATERS|Takes 50 hours of volunteering. For kids and grandkids of wartime veterans.
+amvets|04|AMVETS National Scholarship|AMVETS|Varies|2|vet need g3.0|https://amvets.org|ATEFP|For high school seniors.
+aer|04|MG James Ursano Scholarship|Army Emergency Relief|Varies|2|vet need|https://www.armyemergencyrelief.org|ATF||Is a parent a soldier on active duty, retired from the Army, or did they die in either status?
+afas|04|Air Force Aid Society Education Grant|Air Force Aid Society|Varies|2|vet need|https://afas.org|ATF||Is a parent in or retired from the Air Force or Space Force?
+nmcrs|05|NMCRS Education Assistance|Navy-Marine Corps Relief Society|Varies|2|vet need g2.0|https://www.nmcrs.org|ATF||Is a parent in or retired from the Navy or Marine Corps?
+mcsf|2027-03-01!|Marine Corps Scholarship|Marine Corps Scholarship Foundation|Varies, renewable|2|vet need g2.0|https://www.mcsf.org|ATEFP|Opens Jan 1. Takes a 2.0 GPA and family income under $134,000.|Is a parent a Marine, a Marine veteran, or a Navy corpsman who served with Marines?
+cgf|03|Coast Guard Foundation Scholarships|Coast Guard Foundation|Varies|2|vet|https://coastguardfoundation.org|ATERF||Is a parent enlisted in or retired from the Coast Guard?
+dolphin|03|Dolphin Scholarship|Dolphin Scholarship Foundation|Varies|2|vet|https://www.dolphinscholarship.org|ATERS||Did a parent serve in or support the submarine force?
+wingsam|01|Wings Over America Scholarship|Wings Over America Scholarship Foundation|Varies|2|vet|https://www.wingsoveramerica.us|ATERP||Did a parent serve in Navy air forces?
+fra|04|FRA Education Foundation Scholarships|Fleet Reserve Association|Up to $5,000|2|vet|https://www.fra.org|ATER||Did a parent or grandparent serve in the Navy, Marines or Coast Guard?
+moaa|03|MOAA Educational Assistance|Military Officers Association of America|Varies|2|vet g3.0|https://www.moaa.org|ATE|Mostly interest-free loans plus some grants, so read the terms.|Is a parent a current or former service member?
+cincin|03|Daughters of the Cincinnati Scholarship|Daughters of the Cincinnati|Varies|2|vet woman need|https://daughters1894.org|ATERF||Is a parent a career commissioned officer?
+thanksusa|05|ThanksUSA Scholarship|ThanksUSA|$3,000|1|military|https://www.thanksusa.org|ATF|
+pva|06|PVA Educational Scholarship|Paralyzed Veterans of America|$1,000 to $2,500|2|vet|https://pva.org|AERT||Is a parent a PVA member?
+dav|02|DAV Scholarships|Disabled American Veterans|Up to $30,000|2||https://www.dav.org|AEP|For young volunteers, and the parent doesn't need to be a veteran.|Have you volunteered 100+ hours helping veterans through DAV or the VA?
+armyrotc|2027-03-04|Army ROTC National Scholarship|US Army|Full tuition or room and board|3|g2.5 fouryear|https://www.goarmy.com/careers-and-jobs/find-your-path/army-officers/rotc/scholarships|ATSIH|Documents are due March 8. They take a 2.5 unweighted GPA but like to see a 3.0. You serve after graduation. US citizens only.|Are you open to serving as an Army officer?
+navyrotc|01|Navy ROTC National Scholarship|US Navy|Full tuition|3|fouryear|https://www.netc.navy.mil/NSTC/NROTC/|ATSRIH|You serve after graduation. Has a minimum SAT or ACT score. US citizens only.|Are you open to serving as a Navy or Marine officer?
+afrotc|01|Air Force ROTC High School Scholarship|US Air Force|Up to full tuition|3|g3.0 fouryear|https://www.afrotc.com|ATSIH|You serve after graduation. The high school round closes around now, so check it today. College-year awards come later.|Are you open to serving as an Air Force or Space Force officer?
+americorps|Rolling|AmeriCorps Segal Education Award|AmeriCorps|About $7,000 for a full year|3||https://www.americorps.gov|AI|You earn it by serving, like a gap year.|Would you do a service gap year or part-time service?
+ffa|2027-01-14|National FFA Scholarships|National FFA Organization|$500 to $10,000|2|ffa|https://www.ffa.org/scholarships/|ATE|One application covers all of them.
+fourh|02|4-H scholarships|State 4-H foundations|Varies|2|fourh|https://4-h.org|AER|Each state runs its own, so ask your extension office.
+nesa|01|NESA Eagle Scout Scholarships|National Eagle Scout Association|$2,000 to $50,000|2|eagle|https://nesa.org/for-eagle-scouts/scholarships/|ATERP|Eagle Scouts only. Some awards need an SAT or ACT score.
+legioneagle|03|Eagle Scout of the Year|The American Legion|$2,500 to $10,000|2|eagle|https://www.legion.org/scholarships|ANR||Is your troop chartered to a Legion post, or is a parent or grandparent a Legion member?
+gsgold|03|Gold Award Girl Scout Scholarship|Girl Scouts of the USA|Varies|2|girlscout|https://www.girlscouts.org|AEP||Have you earned (or will you earn) your Gold Award?
+bgca|03|Youth of the Year and club scholarships|Boys and Girls Clubs of America|Varies|3|bgc|https://www.bgca.org|NEI|Starts with your local club.
+keyclub|04|Key Club International Scholarships|Key Club and Kiwanis Children's Fund|Varies|2|keyclub|https://www.keyclub.org|ATERM|
+fblasch|04|FBLA Scholarships|Future Business Leaders of America|Varies|2|fbla|https://www.fbla.org|AEM|
+deca|2027-01-11!|DECA Scholarship Program|DECA|$1,000+|2|deca|https://www.deca.org/scholarships|ATR3M|Needs 3 letters and a transcript, so ask today.
+bpa|02|BPA scholarships|Business Professionals of America|Varies|2|bpa|https://bpa.org|AEM|
+hosa|2027-04-01|HOSA Scholarship Program|HOSA Future Health Professionals|Varies|2|hosa|https://hosa.org/scholarships/|AERTM|For health careers.
+skillsusa|05|SkillsUSA scholarships|SkillsUSA and partners|Varies|2|skills|https://www.skillsusa.org|AEM|Several awards with their own rules.
+fccla|03|FCCLA scholarships|FCCLA|Varies|2|fccla|https://fcclainc.org|AEM|
+capcad|01|CAP Cadet Scholarships|Civil Air Patrol|Varies|2|cap|https://www.gocivilairpatrol.com|ATER|
+seacadet|05|Sea Cadet Scholarships|US Naval Sea Cadet Corps|Varies|2|sea|https://www.seacadets.org|ATER|
+nsda|Through your coach|National Speech and Debate scholarships|National Speech and Debate Association|Varies|3|speech|https://www.speechanddebate.org|NM|Mostly won at the national tournament.
+vexsch|04|VEX and REC Foundation scholarships|REC Foundation|Varies|2|vex|https://recf.org|AEP|Includes awards from colleges and sponsors.
+muath|03|Mu Alpha Theta Scholarships|Mu Alpha Theta|Varies|2||https://mualphatheta.org|ATEM||Are you in Mu Alpha Theta (math honor society)?
+elkslegacy|2027-02-01|Elks Legacy Awards|Elks National Foundation|$4,000|2||https://www.elks.org/scholars/|AETS||Is a parent or grandparent an Elks member?
+kofc|03|Knights of Columbus Scholarships|Knights of Columbus|Varies|2|catholic|https://www.kofc.org|ATER||Is a parent a Knight, or are you a Columbian Squire?
+umhef|03|UMHEF Scholarships|United Methodist Higher Education Foundation|Varies|2|methodist|https://umhef.org|ATER|
+gbhem|03|United Methodist Scholarships|GBHEM|Varies|2|methodist|https://www.gbhem.org|ATER|One application. You usually need a year of membership.
+pcusa|05|Presbyterian Student Opportunity Scholarship|Presbyterian Church (USA)|Varies|2|presby need|https://www.presbyterianmission.org|ATERF|Mostly for students already in college, so check it next year too.
+isf|03|Islamic Scholarship Fund|Islamic Scholarship Fund|$3,000 to $10,000|2|muslim|https://islamicscholarshipfund.org|ATER|Mostly for college students in certain majors. Check it once you're enrolled.
+jwv|05|JWV Education Grants|Jewish War Veterans|Varies|2|jewish|https://www.jwv.org|AEP||Is a parent or grandparent a JWV member?
+osia|2027-02-28|National Leadership Grants|Sons of Italy Foundation|$4,000 to $25,000|2|italian fouryear|https://www.osia.org|ATERS|Listings show Feb 22 or Feb 28, so aim for the 22nd.
+niaf|03|NIAF Scholarships|National Italian American Foundation|$2,500 to $12,000|2|italian|https://www.niaf.org|AMTER|
+unico|04|UNICO Foundation Scholarships|UNICO National|Varies|2|italian|https://www.unico.org|ATER|You need to live near a UNICO chapter.
+ahepa|03|AHEPA Educational Foundation Scholarships|AHEPA|Up to $2,000|2|greek|https://ahepa.org|ATER|
+penelope|06|Daughters of Penelope Scholarships|Daughters of Penelope Foundation|Varies|2|greek woman|https://daughtersofpenelope.org|ATERS||Is someone in your family a Daughters of Penelope or AHEPA member?
+pna|04|PNA Education Scholarship|Polish National Alliance|Varies|2|polish|https://www.pna-znp.org|ATP||Do you have a PNA membership or insurance?
+arsusa|04|ARS Undergraduate Scholarship|Armenian Relief Society of Eastern USA|Varies|2|armenian|https://arseastusa.org|ATER|Mostly for students already in college.
+sonsnor|03|Sons of Norway Foundation Scholarships|Sons of Norway|Varies|2|nordic|https://www.sofn.com|ATEM|
+vasa|02|Vasa Order College Scholarships|Vasa Order of America|Varies|2|nordic|https://www.vasaorder.com|ATEM|Members only.
+palcus|04|PALCUS National Scholarship|Portuguese-American Leadership Council|Varies|2|portug|https://www.palcus.org|ATER|
+una|06|UNA Scholarships|Ukrainian National Association|Varies|2|slavic|https://unainc.org|ATP||Do you have a UNA life insurance policy?
+cfu|04|CFU Scholarship|Croatian Fraternal Union|Varies|2|slavic|https://croatianfraternalunion.org|ATERP||Are you a Croatian Fraternal Union member?
+wfla|03|National Slovak Society Scholarship|National Slovak Society|Varies|2|slavic|https://nsslife.org|ATEP||Are you a National Slovak Society member?
+kfcf|2027-02-08|KFC Foundation REACH Grant|KFC Foundation|Up to $20,000|2|job|https://kfcfoundation.org|AEP|Opens Jan 4. Your store has to take part.|Do you work at KFC?
+archways|Rolling|Archways to Opportunity|McDonald's|Up to $2,500+ a year|1|job|https://www.archwaystoopportunity.com|AP|Tuition help, not a contest. If you've put in the time and hours, you get it.|Do you work at McDonald's?
+cfaremark|10+|Remarkable Futures Scholarship|Chick-fil-A|$1,000 to $25,000|2|job|https://www.chick-fil-a.com/remarkable-futures-scholarships|AEV||Do you work at Chick-fil-A?
+starbucks|Rolling|Starbucks College Achievement Plan|Starbucks and Arizona State|Full tuition, online ASU|2|job|https://www.starbucksbenefits.com|AFP||Do you work at Starbucks?
+lbu|Rolling|Live Better U|Walmart|Full tuition for picked programs|1|job|https://one.walmart.com|AP||Do you work at Walmart or Sam's Club?
+targetdtb|Rolling|Dream to Be|Target|Debt-free degrees in picked programs|1|job|https://corporate.target.com|AP||Do you work at Target?
+chipotle|Rolling|Cultivate Education|Chipotle|Debt-free degrees or tuition help|1|job|https://jobs.chipotle.com|AP||Do you work at Chipotle?
+upsearn|Rolling|Earn and Learn|UPS|Up to $5,250 a year|1|job|https://www.jobs-ups.com|AP|At certain locations.|Do you work at UPS, or would you?
+azcareer|Rolling|Career Choice|Amazon|Prepaid tuition|1|job|https://careerchoice.amazon|AP||Do you work at an Amazon warehouse?
+publix|Rolling|Tuition Reimbursement|Publix|Varies|1|job|https://corporate.publix.com|AP||Do you work at Publix?
+kroger|Rolling|Feed Your Future|Kroger|Up to $3,500 a year|1|job|https://jobs.kroger.com|AP||Do you work at a Kroger-owned store?
+hdorange|03|Orange Scholars|The Home Depot Foundation|$2,500|2|parentjob|https://corporate.homedepot.com|ATE||Does a parent work at Home Depot?
+fedemp|03|FEEA Scholarship|Federal Employee Education and Assistance Fund|$500 to $7,500|2|parentjob g3.0|https://feea.org|ATER||Is a parent a civilian federal employee?
+frs|03|FRS College Scholarship|Foundation for Rural Service|$2,500+|2||https://www.frs.org|ATER||Does your home internet or phone come from a small rural co-op?
+coop|03|Electric co-op scholarship|Your electric cooperative|Varies|2||https://www.electric.coop|AE|Look on your electric bill for the co-op's name, then its website.|Does your power come from an electric cooperative?
+modwood|01|Fraternal scholarships|Modern Woodmen of America|Varies|2||https://www.modernwoodmen.org|ATER||Do you have a Modern Woodmen membership?
+royaln|03|Royal Neighbors Scholarship|Royal Neighbors of America|Varies|2||https://www.royalneighbors.org|ATER||Do you have a Royal Neighbors membership?
+simon|03|Simon Youth Community Scholarship|Simon Youth Foundation|Varies|2|need|https://syf.org|ATEF|For seniors living near a Simon mall.|Do you live near a Simon mall or outlet?
+rmhc|01|RMHC Scholarships|Ronald McDonald House Charities|Varies|2|need|https://rmhc.org|ATERF|Offered through certain local chapters. Check that yours takes part.
+dar|2027-01-31!|DAR Scholarships|Daughters of the American Revolution|$1,000 to $20,000|2||https://www.dar.org/scholarships|ATER2W|One portal covers all the awards. Resume is one page, essay is 1,000 words max. US citizens only, and you don't need a DAR relative.
+abigail|02|SAR Youth Contests|Sons of the American Revolution|Varies|2||https://www.sar.org|EV|Essay and speech contests on the Revolution. They start at local chapters.
+legionorat|01|American Legion Oratorical Contest|The American Legion|Up to $25,000|3|speaking|https://www.legion.org/oratorical|VEO|Speech on the Constitution. Local rounds happen in winter, so call your Legion post now.
+optim|02|Optimist Oratorical and Essay Contests|Optimist International|Up to $2,500|2||https://www.optimist.org|EO|Enter through a local club. You have to be under 19.
+barron|04|Gloria Barron Prize for Young Heroes|Barron Prize|$10,000|3||https://barronprize.org|AER|Ages 8 to 18.|Do you lead your own service or environmental project?
+afateens|03|Teens for Alzheimer's Awareness Essay|Alzheimer's Foundation of America|Up to $5,000|2||https://alzfdn.org|E|For seniors.|Has Alzheimer's affected your family or have you volunteered around it?
+stossel|02|Stossel in the Classroom Contest|Center for Independent Thought|Up to $2,500|2||https://stosselintheclassroom.org|EV|Essay or video on a set topic. Ages 12 to 18.
+bri|05|MyImpact Challenge|Bill of Rights Institute|Up to $10,000|3||https://billofrightsinstitute.org|EJ|About a service project you did. Ages 13 to 19.
+atlas|04|Atlas Shrugged Essay Contest|Ayn Rand Institute|Up to $22,000|3||https://aynrand.org/students/essay-contests/|E|You have to read the book, which is over 1,000 pages. Free copies are usually available.
+fount|07|The Fountainhead Essay Contest|Ayn Rand Institute|Up to $3,000|3||https://aynrand.org/students/essay-contests/|E|You have to read the book.
+fraser|06|Fraser Institute Student Essay Contest|Fraser Institute|Up to $1,500|2||https://www.fraserinstitute.org|E|Economics essay with a high school category.
+austen|06|Jane Austen Society Essay Contest|JASNA|$250 to $1,000|2||https://jasna.org|E|
+awi|04|A Voice for Animals Contest|Animal Welfare Institute and partners|Varies|2||https://awionline.org|EV|Essay, photo essay or video.
+ocean|06|Ocean Awareness Contest|Bow Seat|Up to $1,000|2||https://bowseat.org|JE|Art, writing, film or interactive media. Ages 11 to 18.
+doodle|03|Doodle for Google|Google|Up to $55,000|2||https://doodles.google.com/d4g/|J|For K-12 students, so enter before you graduate.
+princeprize|01|Princeton Prize in Race Relations|Princeton University|$2,500|2||https://pprize.princeton.edu/|AER|Grades 9 to 12.|Have you led work on race relations at school or in your community?
+impactteen|02|Create Real Impact Contest|Impact Teen Drivers|Up to $1,500|2||https://www.impactteendrivers.org|VJ|Video, music, art or writing about safe driving. Runs in fall and spring.
+drive2life|03|Drive2Life PSA Contest|National Road Safety Foundation|Up to $2,000|2||https://www.nrsf.org|V|Send an idea for a safe driving PSA.
+davisput|04|Davis-Putter Scholarship|Davis-Putter Scholarship Fund|Up to $15,000|2|need|https://www.davisputter.org/apply|ATERF||Are you active in a progressive social justice movement?
+zonta|03|Young Women in Public Affairs Award|Zonta International|$1,500 to $5,000|2|woman|https://www.zonta.org|AER|Ages 16 to 19. Starts at your local Zonta club.
+golflpga|02|Marilynn Smith Scholarship|LPGA Foundation|$5,000|2|woman golf|https://www.lpgafoundation.org|ATER|For senior girls planning to play college golf.
+golfwwgf|03|Women's Western Golf Foundation Scholarship|Women's Western Golf Foundation|$20,000 over four years|2|woman golf need|https://wwgfscholarship.com|ATERF|Skill doesn't matter, but they want strong grades.
+evans|10+|Evans Scholarship|Western Golf Association|Full tuition and housing|3|golf need|https://wgaesf.org|ATERFI|For caddies. The senior round is usually in fall, but call them if you caddie.|Have you caddied for two or more seasons?
+bowlusbc|06|USBC Youth Scholarships|US Bowling Congress|Up to $6,000|2|bowl|https://bowl.com|ATERM|
+kerr|04|Patrick Kerr Skateboard Scholarship|Skateboard Scholarship Foundation|$1,000 to $5,000|2|skate g2.5|https://skateboardscholarship.org|ATER|For senior skaters. The GPA floor has been 2.5.
+usta|02|USTA Foundation Scholarships|USTA Foundation|$2,000 to $15,000|2|tennis need|https://www.ustafoundation.com|ATER|
+tall|03|TCI Scholarship|Tall Clubs International|Up to $1,000|2||https://tall.org|ATE|Under 21 and starting college. You go through a local club.|Are you at least 5'10" (women) or 6'2" (men)?
+duck|11+|Chick and Sophie Major Duck Calling Contest|Stuttgart Chamber of Commerce|Up to $4,000|2||https://stuttgartduckfest.com|O|For high school seniors, so ask whether you're still eligible that fall.|Can you call ducks?
+starfleet|06|STARFLEET Scholarships|STARFLEET fan association|Up to $1,000|2||https://sfi.org|ATEM|You need about a year of membership.|Are you in the STARFLEET Star Trek club?
+bigfuture|2027-02-28|BigFuture Scholarships|College Board|$500 to $40,000|1||https://bigfuture.collegeboard.org/pay-for-college/bigfuture-scholarships|A|No essay. Do college-planning steps like the FAFSA to get entries in the drawing.
+grow|2026-12-31!|Courage to Grow Scholarship|Courage to Grow|$500 to $1,000|1|g2.5|https://couragetogrowscholarship.com|AE|Essay of 250 words or less. The sponsor lists Dec 31, and awards have been monthly, so check for the next round.
+cirkled|Every 3 months|No Sweat Scholarship|Cirkled In|$2,500|1||https://www.cirkledin.com/scholarships/|A|Drawing for students 13 and up.
+boldno|Every month|Be Bold No-Essay Scholarship|Bold.org|$25,000|1||https://bold.org/scholarships/the-be-bold-no-essay-scholarship/|A|Drawing. Expect marketing email, so use a separate address.
+sallie2k|Every month|Sallie $2,000 No Essay Scholarship|Sallie|$2,000|1||https://www.sallie.com/scholarships/no-essay|A|Drawing.
+owl|Every month|No Essay Scholarship|ScholarshipOwl|Varies|1||https://scholarshipowl.com|A|Drawing. It's free to enter, so skip the paid plan.
+appily|Every month|Easy Money Scholarship|Appily|$1,000|1||https://www.appily.com/scholarships/easy-money-scholarship|A|Drawing. Used to be called Cappex.
+nitro|Every month|Nitro Scholarship|Nitro College|$2,000|1||https://www.nitrocollege.com/nitro-scholarship|A|Drawing.
+unigo10|2026-12-31!|$10K Scholarship|Unigo|$10,000|1||https://www.unigo.com/scholarships/our-scholarships|AE|250 words or less.
+unigotop|2026-12-31|Top Ten List Scholarship|Unigo|$1,500|1||https://www.unigo.com/scholarships/our-scholarships|AE|Make a top ten list of why you should get it.
+unigodream|2027-01-31|I Have a Dream Scholarship|Unigo|$1,500|1||https://www.unigo.com/scholarships/our-scholarships|AE|250 words or less.
+unigosweet|2027-02-28!|Sweet and Simple Scholarship|Unigo|$1,500|1||https://www.unigo.com/scholarships/our-scholarships|AE|250 words or less.
+unigosuper|2027-03-31!|Superpower Scholarship|Unigo|$2,500|1||https://www.unigo.com/scholarships/our-scholarships|AE|Which superhero or villain would you swap with for a day, and why?
+unigoedu|2027-04-30|All About Education Scholarship|Unigo|$3,000|1||https://www.unigo.com/scholarships/our-scholarships|AE|250 words or less.
+unigofifth|2027-05-31|Fifth Month Scholarship|Unigo|$1,500|1||https://www.unigo.com/scholarships/our-scholarships|AE|250 words or less.
+unigodo|2027-06-30|Do-Over Scholarship|Unigo|$1,500|1||https://www.unigo.com/scholarships/our-scholarships|AE|250 words or less.
+unigoflavor|2027-07-31|Flavor of the Month Scholarship|Unigo|$1,500|1||https://www.unigo.com/scholarships/our-scholarships|AE|What ice cream flavor would you be, and why?
+unigolaugh|2027-08-31|Make Me Laugh Scholarship|Unigo|$1,500|1||https://www.unigo.com/scholarships/our-scholarships|AE|Tell a funny true story in 250 words.
+gkt|2026-12-31|Gen and Kelly Tanabe Scholarship|Gen and Kelly Tanabe|$1,000|1||https://www.gkscholarship.com|AE|Short statement on why you deserve it. Closes Dec 31 and July 31.
+jumpstart|04|College JumpStart Scholarship|College JumpStart|Up to $1,000|1||https://www.jumpstart-scholarship.net|AE|250 words. No GPA or income rule.
+abbott|06|Abbott and Fenner Scholarship|Abbott and Fenner Business Consultants|Up to $1,000|1||https://www.abbottandfenner.com/scholarships.php|AE|500 to 1,000 words.
+drpepper|10+|Dr Pepper Tuition Giveaway|Dr Pepper|$2,500 to $100,000|2||https://www.drpeppertuition.com|EV|For ages 18 to 24, so this one's for freshman year.
+gatestem|09+|Generation Google Scholarship|Google|Varies|3|f:cs/game/cyber|https://buildyourfuture.withgoogle.com/scholarships|ATERW|For college students, so save it for freshman year.
+st-al|Check state site|Alabama Student Assistance Program|AL state aid|Up to $5,000|1|s:AL|https://ache.edu|F|
+st-ak|Check state site|Alaska Performance Scholarship|AK state aid|Up to $7,000 a year|1|g2.5 s:AK|https://acpe.alaska.gov|F|Depends on GPA, courses and test or career scores.
+st-az|Check state site|Arizona Promise Program|AZ state aid|Full tuition at state universities|1|g2.5 need s:AZ|https://www.azregents.edu|F|For Pell-eligible students at ASU, NAU or UA.
+st-ar|Check state site|Arkansas Academic Challenge|AR state aid|$1,000 to $5,000 a year|1|s:AR|https://sams.adhe.edu|F|Uses your ACT score instead of GPA.
+st-ca|2027-03-02|Cal Grant|CA state aid|Up to full UC or CSU tuition|1|g2.0 need s:CA|https://www.csac.ca.gov|F|Your school also has to send in your GPA by the deadline.
+st-co|Check state site|Colorado Student Grant and state aid|CO state aid|Varies|1|need s:CO|https://cdhe.colorado.gov|F|Also sign up for the College Opportunity Fund.
+st-ct|Check state site|Roberta B. Willis Scholarship|CT state aid|Up to $5,250 a year|1|need s:CT|https://portal.ct.gov/ohe|F|The merit half needs strong grades. The need half doesn't.
+st-de|Check state site|Delaware SEED and Inspire Scholarships|DE state aid|Full tuition at Delaware Tech or up to 4 years at DSU|1|g2.5 s:DE|https://www.delawarestudentsuccess.org|F|SEED covers Delaware Tech and UD's associate program.
+st-dc|Check state site|DC Tuition Assistance Grant (DCTAG)|DC state aid|Up to $10,000+ a year|1|s:DC|https://osse.dc.gov|F|For DC residents going to public colleges anywhere in the US.
+st-fl|Check state site|Florida Bright Futures|FL state aid|75% to 100% of public tuition|1|g3.0 s:FL|https://www.floridastudentfinancialaidsg.org|F|Weighted GPA, plus test scores and service or work hours. There's also a career version for trades.
+st-ga|Check state site|Georgia HOPE Programs|GA state aid|Most public tuition|1|s:GA|https://www.gafutures.org|F|HOPE Scholarship takes a 3.0. HOPE Grant for certificates and diplomas doesn't have a high school GPA rule.
+st-hi|Check state site|Hawaii Promise Program|HI state aid|Community college tuition|1|need s:HI|https://www.hawaii.edu/hawaiipromise|F|
+st-id|Check state site|Idaho LAUNCH and Opportunity Scholarship|ID state aid|Up to $8,000|1|s:ID|https://nextsteps.idaho.gov|F|LAUNCH pays for training and degrees in in-demand careers.
+st-il|Check state site|Illinois MAP Grant|IL state aid|Up to about $8,000 a year|1|need s:IL|https://www.isac.org|F|First come, first served, so file the FAFSA now.
+st-in|2027-04-15|Frank O'Bannon Grant and 21st Century Scholars|IN state aid|Varies, up to full tuition|1|need s:IN|https://www.in.gov/che|F|21st Century Scholars had to be enrolled in middle school.
+st-ia|2027-07-01|Iowa Tuition Grant and Last-Dollar Scholarship|IA state aid|Varies|1|s:IA|https://educate.iowa.gov|F|Last-Dollar covers community college programs in high-demand fields.
+st-ks|2027-04-01|Kansas state scholarships and Promise Act|KS state aid|Varies|1|s:KS|https://www.kansasregents.org|F|Promise covers two-year programs in high-need fields if you stay and work in Kansas.
+st-ky|Check state site|KEES and College Access Program|KY state aid|Varies|1|g2.5 s:KY|https://www.kheaa.com|F|KEES pays you for each year of high school with a 2.5 or higher, automatically.
+st-la|Check state site|TOPS|LA state aid|Up to full public tuition|1|g2.5 s:LA|https://mylosfa.la.gov|F|Core-course GPA plus an ACT score. TOPS Tech is the version for trades.
+st-me|Check state site|Maine State Grant|ME state aid|Up to $2,500|1|need s:ME|https://www.famemaine.com|F|
+st-md|Check state site|Howard P. Rawlings Educational Excellence Awards|MD state aid|Up to about $20,000 a year|1|need s:MD|https://mhec.maryland.gov|F|Guaranteed Access needs a 2.5 GPA. Closes around March 1.
+st-ma|2027-05-01|MASSGrant and MassEducate|MA state aid|Varies|1|s:MA|https://www.mass.edu/osfa|F|MassEducate makes community college free for residents.
+st-mi|Check state site|Michigan Achievement Scholarship|MI state aid|Up to $5,500 a year|1|s:MI|https://www.michigan.gov/mistudentaid|F|For Michigan high school grads who file the FAFSA.
+st-mn|Check state site|Minnesota State Grant and North Star Promise|MN state aid|Up to full tuition|1|need s:MN|https://www.ohe.state.mn.us|F|
+st-ms|Check state site|Mississippi MTAG, MESG and HELP|MS state aid|$500 to full tuition|1|g2.5 s:MS|https://www.msfinancialaid.org|F|MTAG takes a 2.5 GPA and a 15 ACT. HELP is need-based.
+st-mt|Check state site|Montana state scholarships|MT state aid|Varies|1|s:MT|https://www.reachhighermontana.org|F|The Montana University System lists its own awards.
+st-ne|Check state site|Nebraska Opportunity Grant|NE state aid|Varies|1|need s:NE|https://ccpe.nebraska.gov|F|Your college hands it out from the FAFSA.
+st-nv|Check state site|Millennium Scholarship, Nevada Promise and Silver State Grant|NV state aid|Up to $10,000 total|1|s:NV|https://www.nevadatreasurer.gov|F|Millennium takes a 3.25 GPA or a 21 ACT. Promise has no GPA rule but has fall and winter steps.
+st-nh|Check state site|Governor's Scholarship|NH state aid|Up to $2,000 a year|1|need s:NH|https://www.nhcf.org|F|The NH Charitable Foundation runs many others too.
+st-nj|Check state site|New Jersey TAG and CCOG|NJ state aid|Up to full tuition|1|need s:NJ|https://www.hesaa.org|F|CCOG makes community college free under an income limit.
+st-nm|Check state site|New Mexico Opportunity and Lottery Scholarships|NM state aid|Full public tuition|1|s:NM|https://hed.nm.gov|F|
+st-ny|Check state site|New York TAP and Excelsior|NY state aid|TAP up to $5,665, or free SUNY/CUNY tuition|1|need s:NY|https://www.hesc.ny.gov|F|Excelsior has its own application window.
+st-nc|2027-06-01|Next NC Scholarship|NC state aid|$3,000 to $5,000+ a year|1|need s:NC|https://www.cfnc.org|F|
+st-nd|Check state site|North Dakota Academic and CTE Scholarships|ND state aid|Up to $6,000|1|g3.0 s:ND|https://ndus.edu|F|
+st-oh|Check state site|Ohio College Opportunity Grant and Choose Ohio First|OH state aid|Varies|1|s:OH|https://highered.ohio.gov|F|Choose Ohio First is for STEM majors and runs through each college.
+st-ok|Check state site|Oklahoma Tuition Aid Grant and Oklahoma's Promise|OK state aid|Varies|1|need s:OK|https://www.okcollegestart.org|F|Promise had to be started by 11th grade.
+st-or|Check state site|Oregon Opportunity Grant, Promise and OSAC Scholarships|OR state aid|Varies|1|s:OR|https://oregonstudentaid.gov|F|The OSAC app covers 600+ scholarships in one form. Promise is for community college with a 2.0 GPA.
+st-pa|2027-05-01|Pennsylvania State Grant|PA state aid|Up to about $5,750|1|need s:PA|https://www.pheaa.org|F|
+st-ri|Check state site|Rhode Island Promise and Hope Scholarship|RI state aid|Free CCRI tuition|1|s:RI|https://ccri.edu/ripromise|F|You have to start right after high school.
+st-sc|Check state site|South Carolina LIFE, HOPE and Lottery Tuition|SC state aid|Up to $5,000+ a year|1|s:SC|https://che.sc.gov|F|LIFE and HOPE need a 3.0. Lottery Tuition Assistance covers two-year colleges.
+st-sd|Check state site|South Dakota Opportunity Scholarship|SD state aid|$7,500 over four years|1|s:SD|https://www.sdos.sdbor.edu|F|Needs certain courses and an ACT score.
+st-tn|Check state site|Tennessee HOPE and Tennessee Promise|TN state aid|Up to $5,700 a year|1|s:TN|https://www.tn.gov/collegepays|F|HOPE takes a 3.0 or a 21 ACT. Promise has a fall sign-up for seniors.
+st-tx|2027-01-15|TEXAS Grant|TX state aid|Varies by college|1|need s:TX|https://www.highered.texas.gov|F|Runs out, so hit the priority date.
+st-ut|2027-03-19|Utah Opportunity Scholarship|UT state aid|Varies|1|g3.3 s:UT|https://ushe.edu/state-scholarships-aid/opportunity-scholarship/|F|Needs three advanced courses. Priority date is Feb 5.
+st-vt|Check state site|Vermont Grant and VSAC Scholarships|VT state aid|Varies|1|s:VT|https://www.vsac.org|F|One VSAC form covers 100+ scholarships, and it closes in winter.
+st-va|Check state site|Virginia Commonwealth Award and VTAG|VA state aid|Varies|1|s:VA|https://www.schev.edu|F|VTAG gives residents money at private Virginia colleges.
+st-wa|Check state site|Washington College Grant|WA state aid|Up to full public tuition|1|need s:WA|https://wsac.wa.gov|F|Also look at the Washington State Opportunity Scholarship for STEM (2.75 GPA).
+st-wv|Check state site|PROMISE Scholarship and Higher Education Grant|WV state aid|Up to $5,500+ a year|1|s:WV|https://www.cfwv.com|F|PROMISE needs a 3.0 and test scores. The grant is need-based.
+st-wi|Check state site|Wisconsin Grant|WI state aid|Varies|1|need s:WI|https://heab.state.wi.us|F|File the FAFSA early because it runs out.
+st-wy|Check state site|Hathaway Scholarship|WY state aid|Up to $1,680+ a semester|1|g2.5 s:WY|https://hathawayscholarship.org|F|Needs an ACT or WorkKeys score and certain courses.
+st-mo1|2027-04-01|Access Missouri Grant|MO state aid|Up to about $3,000 a year|1|need s:MO|https://dhewd.mo.gov/ppc/grants-scholarships|F|No separate application. The FAFSA is due Feb 1 for priority and April 1 at the latest.
+st-mo2|Before you graduate|Missouri A+ Scholarship|MO state aid|Community college or tech school tuition|2|g2.5 s:MO|https://dhewd.mo.gov/ppc/grants-scholarships|FSP|Needs an A+ high school, a 2.5 GPA, 95% attendance and 50 hours of tutoring or mentoring. See your counselor now about your hours.
+st-mo3|Test scores by spring|Missouri Bright Flight|MO state aid|Up to about $3,000 a year|1|s:MO|https://dhewd.mo.gov/ppc/grants-scholarships/bright-flight|S|For ACT or SAT scores in the top 5% in Missouri. No application.
+`.trim().split('\n');
