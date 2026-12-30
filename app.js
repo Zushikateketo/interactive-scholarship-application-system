@@ -11,13 +11,13 @@ const SHORT={need:'financial need',fouryear:'going to a 4-year college',cc:'star
 const GK={};for(const g in GROUPS)for(const k in GROUPS[g][2]){GK[k]=g;SHORT[k]=GROUPS[g][2][k]}
 const MN='January February March April May June July August September October November December'.split(' ');
 // turn the lines in more.js into the same shape as data.js
-const EXTRA=MORE.map(l=>{const[id,w,n,by,amt,e,r,url,need,t,own,added]=l.split('|'),s={id,n,by,amt,more:'',e:+e,url,t:t||(id.startsWith('u-')?'Merit money for new freshmen, if you go here. Colleges usually look at you for it when you apply for admission, and earlier is better. Look up their scholarship page and priority date, then ask your department about its own awards.':''),own,added,line:1,ok:+w.endsWith('!'),codes:need.replace(/\d/g,'')};
+const EXTRA=MORE.map(l=>{const[id,w,n,by,amt,e,r,url,need,t,own,added,win]=l.split('|'),s={id,n,by,amt,more:'',e:+e,url,t:t||(id.startsWith('u-')?'Merit money for new freshmen, if you go here. Colleges usually look at you for it when you apply for admission, and earlier is better. Look up their scholarship page and priority date, then ask your department about its own awards.':''),own,added,win:win||'',line:1,ok:+w.endsWith('!'),codes:need.replace(/\d/g,'')};
  const d=w.match(/^(\d{4}-\d\d-\d\d)!?$/),mo=w.match(/^(\d\d)\+?$/);if(d)s.d=d[1];else if(mo){s.mo='2027-'+mo[1];s.when='Usually '+MN[mo[1]-1].slice(0,3)}else s.when=w;
  for(const x of r.split(' ').filter(Boolean)){if(/^g[\d.]+$/.test(x))s.gpa=+x.slice(1);else if(/^G[\d.]+$/.test(x))s.gpaMax=+x.slice(1);else if(x.startsWith('s:'))s.states=x.slice(2).split(',');else if(x.startsWith('c:'))s.cst=x.slice(2);else if(x.startsWith('f:'))s.fields=x.slice(2).split('/');else if(x.includes('/'))s.any=x.split('/');else(s.req||=[]).push(x)}
  s.m=(need.match(/[A-Z]\d?/g)||[]).map(c=>c[1]?c[1]+' recommendation letters':NEEDS[c[0]]);return s});
 const RX={T:/transcript/i,E:/essay|statement|\bwords\b/i,R:/recommendation|rec letter|supporter form|teacher for/i,F:/FAFSA|tax|income|CSS/i,S:/\bSAT\b|\bACT\b/,V:/video|film/i,I:/interview/i,W:/resume|list of community|activities, service/i};
 const codes=s=>s.codes??=Object.keys(RX).filter(c=>s.m.some(x=>RX[c].test(x))).join('');
-let docs={},ready=false,coll=null,sample=null,web=false,dl=null,S={tab:'todo',open:null,q:'',eff:0,sort:'fit',lim:40,skip:[]},ai=null,aiText='',results=[];
+let docs={},ready=false,coll=null,sample=null,web=false,dl=null,S={tab:'todo',open:null,q:'',eff:0,win:'',sort:'fit',lim:40,skip:[]},ai=null,aiText='',results=[];
 const P=()=>docs.profile||{},rec=id=>docs['s_'+id]||{};
 const all=()=>LIST.concat(EXTRA,Object.entries(docs).filter(([k,v])=>k.startsWith('c_')&&!v.gone).map(([k,v])=>({id:k,n:v.n,by:v.by||'Added by you',amt:v.amt||'Amount not listed',more:'',d:v.d||null,url:v.url,e:2,ok:0,m:['Check that you qualify','Fill out the application'],t:v.t||'',mine:1})));
 const today=()=>{const d=new Date();return[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
@@ -60,6 +60,9 @@ function fit(s){const why=[],p=P();let n=0;const hit=(x,t)=>{n+=x;why.push(t)};
 const past=s=>s.d?days(s.d)<0:s.mo?today()>s.mo+'-31':false,key=s=>s.d||(s.mo?s.mo+'-15':'9999');
 function bucket(s){const st=rec(s.id).status||'';if(['applied','won','lost'].includes(st))return'done';if(st==='skip'||past(s))return'out';if(st==='working')return'todo';const r=match(s).r;return r==='yes'?'todo':r==='ask'?'ask':'out'}
 const sorted=()=>all().sort((a,b)=>key(a)<key(b)?-1:key(a)>key(b)?1:0);
+// how many people win: '1', a number, 'm' for more than one, '' when the sponsor doesn't say
+const winners=s=>s.win??WIN[s.id]??'';
+const winText=s=>{const w=winners(s);return w==='1'?'1 winner':w==='m'?'More than one winner':w?w+' winners':''};
 const isNew=s=>s.added&&days(s.added)>=-21;
 
 // saving: one document per scholarship, one write at a time per document
@@ -81,10 +84,10 @@ function nextQ(){const c={},f={};for(const s of all())if(bucket(s)==='ask'){cons
 function list(){const L=sorted(),T={todo:'To do',ask:'Answer to unlock',done:'Applied',out:'Not for me'},B=new Map(L.map(s=>[s,bucket(s)]));
  $('tabs').innerHTML=Object.entries(T).map(([k,v])=>`<button data-tab="${k}" aria-pressed="${S.tab===k}">${v} (${L.filter(s=>B.get(s)===k).length})</button>`).join('');
  const nq=$('nq');if(!nq.contains(document.activeElement)||document.activeElement.type!=='checkbox')nq.innerHTML=S.tab==='todo'||S.tab==='ask'?nextQ():'';
- const q=S.q.toLowerCase(),ef=S.eff,R=L.filter(s=>B.get(s)===S.tab&&(!q||(s.n+' '+s.by+' '+s.t).toLowerCase().includes(q))&&(ef==='ne'?!codes(s).includes('E'):ef==='new'?isNew(s):!+ef||s.e<=+ef));
+ const q=S.q.toLowerCase(),ef=S.eff,R=L.filter(s=>B.get(s)===S.tab&&(!q||(s.n+' '+s.by+' '+s.t).toLowerCase().includes(q))&&(!S.win||(S.win==='none'?!winners(s):S.win==='one'?winners(s)==='1':winners(s)&&winners(s)!=='1'))&&(ef==='ne'?!codes(s).includes('E'):ef==='new'?isNew(s):!+ef||s.e<=+ef));
  if(S.sort==='fit'){const F=new Map(R.map(s=>[s,fit(s).n]));R.sort((a,b)=>F.get(b)-F.get(a))}
  $('list').innerHTML=R.slice(0,S.lim).map(s=>{const m=match(s),st=rec(s.id).status||'',a=S.tab==='ask'&&m.ask[0],c=codes(s),f=fit(s);
-  return`<li class="${S.open===s.id?'sel':''}"><div class="dt ${s.d&&days(s.d)<=7&&days(s.d)>=0?'soon':''}">${s.d?`<small>${h(mon(s.d))}</small>${+s.d.slice(8)}<small>${left(s.d)}</small>`:`<small>${h(s.when||'No date')}</small>`}</div><div><button class="nm" data-open="${h(s.id)}">${h(s.n)}</button><div class="meta"><b>${h(s.amt)}</b> · ${S.tab==='todo'?f.l+' · ':''}${EFF[s.e]}${s.ok||!s.d?'':' · expected date'}${isNew(s)?' · <b>New</b>':''}${st?' · '+h(ST[st]):''}</div>${c?`<div class="meta">Needs ${h([...c].filter(x=>x!=='A').map(x=>({T:'transcript',E:'essay',R:'rec letter',F:'FAFSA/income',S:'test score',P:'proof',W:'resume',J:'project',V:'video',I:'interview',H:'fitness test',M:'membership',N:'coach or club',O:'performance',D:'doctor\'s note'})[x]).join(', ')||'just the form')}</div>`:''}${S.tab==='out'&&!st?`<div class="meta">${h(past(s)?'deadline passed':m.no.join(', '))}</div>`:''}${a?`<div class="ask"><span>${h(a.t)}</span>${yn(a)}</div>`:''}</div></li>`}).join('')||`<li style="display:block"><div class="empty">${S.q||+S.eff||S.eff==='ne'||S.eff==='new'?'Nothing matches that search or filter.':{todo:'Nothing here yet. Answer a few questions to unlock more.',ask:'You\'ve answered everything. Nice.',done:'Mark a scholarship as applied and it shows up here.',out:'Nothing ruled out yet.'}[S.tab]}</div></li>`;
+  return`<li class="${S.open===s.id?'sel':''}"><div class="dt ${s.d&&days(s.d)<=7&&days(s.d)>=0?'soon':''}">${s.d?`<small>${h(mon(s.d))}</small>${+s.d.slice(8)}<small>${left(s.d)}</small>`:`<small>${h(s.when||'No date')}</small>`}</div><div><button class="nm" data-open="${h(s.id)}">${h(s.n)}</button><div class="meta"><b>${h(s.amt)}</b> · ${S.tab==='todo'?f.l+' · ':''}${EFF[s.e]}${winText(s)?' · '+winText(s):''}${s.ok||!s.d?'':' · expected date'}${isNew(s)?' · <b>New</b>':''}${st?' · '+h(ST[st]):''}</div>${c?`<div class="meta">Needs ${h([...c].filter(x=>x!=='A').map(x=>({T:'transcript',E:'essay',R:'rec letter',F:'FAFSA/income',S:'test score',P:'proof',W:'resume',J:'project',V:'video',I:'interview',H:'fitness test',M:'membership',N:'coach or club',O:'performance',D:'doctor\'s note'})[x]).join(', ')||'just the form')}</div>`:''}${S.tab==='out'&&!st?`<div class="meta">${h(past(s)?'deadline passed':m.no.join(', '))}</div>`:''}${a?`<div class="ask"><span>${h(a.t)}</span>${yn(a)}</div>`:''}</div></li>`}).join('')||`<li style="display:block"><div class="empty">${S.q||S.win||+S.eff||S.eff==='ne'||S.eff==='new'?'Nothing matches that search or filter.':{todo:'Nothing here yet. Answer a few questions to unlock more.',ask:'You\'ve answered everything. Nice.',done:'Mark a scholarship as applied and it shows up here.',out:'Nothing ruled out yet.'}[S.tab]}</div></li>`;
  $('more').hidden=R.length<=S.lim;$('more').textContent='Show more ('+(R.length-S.lim)+' left)';
  $('upd').textContent=(LIST.length+EXTRA.length)+' scholarships. List last updated '+new Date(UPDATED+'T12:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})+'.';$('ics').hidden=!dl}
 function paper(){const L=all().filter(s=>bucket(s)==='todo'),have=P().docs||[],C=Object.keys(PREP).map(c=>[c,L.filter(s=>codes(s).includes(c)).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
@@ -92,7 +95,7 @@ function paper(){const L=all().filter(s=>bucket(s)==='todo'),have=P().docs||[],C
 function work(){const s=all().find(x=>x.id===S.open),w=$('work');w.hidden=!s;$('queue').classList.toggle('split',!!s);if(!s)return;
  const r=rec(s.id),p=P(),ck=r.checks||[],m=match(s),url=/^https:\/\//.test(s.url||'')?s.url:'';
  const bank=[...Object.entries(BANK),...Object.entries(LONG).map(([k,v])=>[k,v[0]])].filter(([k])=>p[k]);
- w.innerHTML=`<button class="link" data-close>Back to list</button><h2>${h(s.n)}</h2><p class="meta">${h(s.by)}</p><p><b>${h(s.amt)}</b>${s.more?'. '+h(s.more):''}</p>
+ w.innerHTML=`<button class="link" data-close>Back to list</button><h2>${h(s.n)}</h2><p class="meta">${h(s.by)}</p><p><b>${h(s.amt)}</b>${s.more?'. '+h(s.more):''}</p><p class="meta">${winText(s)||'Number of winners not listed'}</p>
  <p>${s.d?(s.ok?'Due ':s.mine?'Due ':'Expected around ')+h(new Date(s.d+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}))+(s.time?', '+h(s.time):''):h(s.when||'No deadline listed')}</p>
  ${s.ok||s.mine?'':s.line?'<p class="note">Not confirmed for 2027 yet. The timing, amount and rules here come from past years or listing sites, so check the sponsor\'s page before you start.</p>':'<p class="note">I couldn\'t confirm the 2027 date on the sponsor\'s site. Check it before you plan around it.</p>'}
  ${s.self?`<p class="note">${h(s.self)}</p>`:''}${m.no.length?`<p class="note">Probably not a match: ${h(m.no.join(', '))}.</p>`:''}
@@ -151,7 +154,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   try{await dl.save({filename:'scholarship-deadlines.ics',data:t})}catch{say('The calendar file wasn\'t saved.')}}
 });
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
- if(t.id==='q'){S.q=t.value;list()}else if(t.id==='eff'){S.eff=t.value;S.lim=40;list()}else if(t.id==='sort'){S.sort=t.value;list()}
+ if(t.id==='q'){S.q=t.value;list()}else if(t.id==='eff'){S.eff=t.value;S.lim=40;list()}else if(t.id==='win'){S.win=t.value;S.lim=40;list()}else if(t.id==='sort'){S.sort=t.value;list()}
  else if(d.doc){if(!put('profile',{docs:[...document.querySelectorAll('[data-doc]')].filter(x=>x.checked).map(x=>x.dataset.doc)}))t.checked=!t.checked}
  else if(d.g){if(put('profile',{[d.k]:t.checked?'y':'',['g_'+d.g]:'y'})){const n=document.querySelector(`[data-none="${d.g}"]`);if(t.checked)n.checked=false;head()}}
  else if(d.none){if(put('profile',{['g_'+d.none]:t.checked?'y':'',...Object.fromEntries(Object.keys(GROUPS[d.none][2]).map(k=>[k,'']))})){document.querySelectorAll(`[data-g="${d.none}"]`).forEach(x=>x.checked=false);head()}}
@@ -171,7 +174,7 @@ $('sf').addEventListener('submit',async e=>{e.preventDefault();if(!sample||!web)
  $('sgo').disabled=false});
 addEventListener('hashchange',route);
 
-function start(d){if(d?.S)S={...S,...d.S};$('q').value=S.q;$('eff').value=S.eff;$('sort').value=S.sort;if(d?.form)for(const k in d.form)if($(k))$(k).value=d.form[k];if(d?.results){results=d.results;res()}
+function start(d){if(d?.S)S={...S,...d.S};$('q').value=S.q;$('eff').value=S.eff;$('win').value=S.win;$('sort').value=S.sort;if(d?.form)for(const k in d.form)if($(k))$(k).value=d.form[k];if(d?.results){results=d.results;res()}
  const pend=d?.pend||{};route();work();
  const local=()=>{if(ready)return;ready=true;let old={};try{old=JSON.parse(localStorage.getItem(LS))||{}}catch{}docs={...old,...docs,...pend};keep();route();work()};
  const c=window.claude;if(!c?.use){$('webs').hidden=true;dl={save:async f=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([f.data],{type:'text/calendar'}));a.download=f.filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)}};return local()}
