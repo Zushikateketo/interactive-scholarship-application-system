@@ -13,7 +13,7 @@ for(const l of MORE){const c=l.split('|'),[id,w,n,by,amt,e,r,url,need,note]=c;
  both(id,n,url);win(id,c[12]);if(!w||!n||!by||!amt)bad.push(id+': missing text');if(!'123'.includes(e)||!e)bad.push(id+': effort');
  if(/^\d{4}/.test(w)&&!date(w.replace('!','')))bad.push(id+': bad date');if(/^\d\d\+?$/.test(w)&&(+w.slice(0,2)<1||+w.slice(0,2)>12))bad.push(id+': bad month');
  if(!/^([ATERFSPWJVIHMNOD]\d?)+$/.test(need))bad.push(id+': bad needs');if(c[11]&&!date(c[11]))bad.push(id+': bad added date');
- for(const x of r.split(' ').filter(Boolean)){if(/^[gG][0-4]\.\d+$/.test(x))continue;if(x.startsWith('s:')){if(x.slice(2).split(',').some(k=>!STATES.includes(k)))bad.push(id+': state')}else if(x.startsWith('c:')){if(!STATES.includes(x.slice(2)))bad.push(id+': college state')}else if(x.startsWith('f:')){if(x.slice(2).split('/').some(k=>!FIELDS[k]))bad.push(id+': field')}else if(x.split('/').some(k=>!keys.has(k)))bad.push(id+': unknown rule '+x)}}
+ for(const x of r.split(' ').filter(Boolean)){if(['cit','col','upper'].includes(x))continue;if(/^[gG][0-4]\.\d+$/.test(x))continue;if(x.startsWith('s:')){if(x.slice(2).split(',').some(k=>!STATES.includes(k)))bad.push(id+': state')}else if(x.startsWith('c:')){if(!STATES.includes(x.slice(2)))bad.push(id+': college state')}else if(x.startsWith('f:')){if(x.slice(2).split('/').some(k=>!FIELDS[k]))bad.push(id+': field')}else if(x.split('/').some(k=>!keys.has(k)))bad.push(id+': unknown rule '+x)}}
 for(const id in WIN){win(id,WIN[id]);if(!LIST.some(s=>s.id===id))bad.push(id+': in WIN but not in LIST')}
 if(!date(UPDATED))bad.push('UPDATED is not a date');
 console.log(bad.length?bad.join('\n'):`OK: ${LIST.length+MORE.length} scholarships (${MORE.length} in more.js)`);process.exit(bad.length?1:0);

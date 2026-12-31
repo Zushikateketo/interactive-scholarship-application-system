@@ -7,6 +7,7 @@ Scholarship queue: matches a high school senior to scholarships, sorts them by d
 - `data.js`: the scholarship list. `ok:0` means the 2027 date isn't confirmed on the sponsor's site.
 - `more.js`: the bigger list, one scholarship per line. The column guide is at the top. A `!` after a date means it's confirmed on the sponsor's site.
 - The last column in `more.js` (and `WIN` in `data.js`) is how many people win. It runs the winners filter. Leave it blank if the sponsor doesn't say.
+- Rule words with no profile question of their own: `cit` (US citizens or permanent residents), `col` (may only take students already in college), `upper` (college juniors and up).
 - `check.mjs`: run `node check.mjs` after any change to the list. It catches duplicates, bad dates and unknown rules.
 - `build.py`: run `python3 build.py` to make `site/scholarship-queue.html`, the whole website in one file
 
